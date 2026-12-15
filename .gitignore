@@ -1,0 +1,11 @@
+/dist/
+/.preview/
+/node_modules/
+/.env
+/.env.local
+/.DS_Store
+/Thumbs.db
+
+# Upstream code, cloned separately (see README)
+/SADL/
+/INTACT-JEPA/
