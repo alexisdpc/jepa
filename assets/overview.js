@@ -51,12 +51,12 @@
   demo.addEventListener('click',()=>{slider.value=slider.value==='100'?0:100;updateCloud()});
   updateCloud();
 
-  // Multi-task rows in SADL/RESULTS.md, using the published means.
+  // SADL/RESULTS.md multi-task means and changes in successes for seeds 3072–3074.
   const tasks=[
-    ['PushT','Push the T into place.',85.67,88.11,64.67],
-    ['Cube','Move the cube to its goal.',100,99.56,59.56],
-    ['Reacher','Rotate the arm to reach the target.',93.44,93.11,46.67],
-    ['TwoRoom','Navigate through the doorway.',100,99.78,94.44]
+    ['PushT','Push the T into place.',[85.67,88.11,64.67],[8,7,7]],
+    ['Cube','Move the cube to its goal.',[100,99.56,59.56],[0,-2,-2]],
+    ['Reacher','Rotate the arm to reach the target.',[93.44,93.11,46.67],[-2,-6,5]],
+    ['TwoRoom','Navigate through the doorway.',[100,99.78,94.44],[-2,0,0]]
   ];
   const taskDescriptions=[
     ['A tilted T-shaped block sits above and left of its dashed outline.', 'The T-shaped block fits the target outline.'],
@@ -65,7 +65,7 @@
     ['A gold marker lies in the left room.', 'The marker has passed through the doorway into the right room.']
   ];
   bindChoices('[data-task]',({task})=>{
-    const [name,title,...scores]=tasks[task];
+    const [name,title,scores,deltas]=tasks[task];
     const path='assets/diagrams/'+name.toLowerCase()+'-';
     const obs=document.getElementById('obs'), goal=document.getElementById('goal');
     obs.src=path+'observation.svg';
@@ -73,6 +73,10 @@
     goal.src=path+(name==='Cube'?'target':'goal')+'.svg';
     goal.alt=taskDescriptions[task][1];
     document.getElementById('task-title').textContent=title;
+    document.querySelectorAll('.task-deltas strong').forEach((count,i)=>{
+      const delta=deltas[i];
+      count.textContent=delta>0 ? '+'+delta : String(delta).replace('-', '−');
+    });
     document.querySelectorAll('.metric').forEach((row,i)=>{
       row.querySelector('strong').textContent=scores[i].toFixed(2)+'%';
       row.querySelector('.track span').style.width=scores[i]+'%';

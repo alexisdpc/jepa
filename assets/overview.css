@@ -120,6 +120,9 @@ figcaption,.caption{font-size:14px;line-height:1.7;color:var(--muted)}
 .track span{display:block;height:100%;background:var(--teal);transition:width .4s}
 .metric:nth-child(3) .track span{background:#7da999}
 .metric:nth-child(4) .track span{background:var(--gold)}
+.task-deltas{margin-top:20px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.task-deltas div{display:flex;justify-content:space-between;gap:10px;margin-top:7px;font-size:13px}
+.task-deltas strong{display:inline-block;color:var(--ink);font-size:16px;margin-left:4px}
 .conclusion{background:var(--ink);color:var(--paper);padding:clamp(26px,4vw,55px);border-radius:5px}
 .conclusion blockquote{font-size:clamp(32px,3.5vw,49px);max-width:1000px;line-height:1.24;margin-bottom:22px}
 .conclusion a{color:#bfdbcd;font-size:15px}
@@ -187,6 +190,7 @@ figcaption,.caption{font-size:14px;line-height:1.7;color:var(--muted)}
   figcaption,.caption{font-size:13px}
 }
 @media(max-width:390px){
+  .task-deltas strong{display:block;margin:0;text-align:center}
   .hero h1{font-size:16.1vw}
   .hero-actions{gap:14px}
   .hero-actions .button{padding:13px;gap:10px}

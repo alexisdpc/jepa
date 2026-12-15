@@ -123,6 +123,31 @@
 }
 .notes-rail > a:hover { text-decoration: underline; }
 .notes-rail :focus-visible { outline-offset: -2px; }
+.notation { border-top: 1px solid var(--line); }
+.notation summary { padding-block: 14px; }
+.notation[open] summary {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  z-index: 1;
+}
+.notation table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.45;
+  margin-bottom: 16px;
+}
+.notation th[scope="rowgroup"] {
+  background: var(--mint);
+  padding: 6px 8px;
+  font-weight: 600;
+}
+.notation th[scope="row"] { width: 28%; font-weight: 400; padding-inline: 8px; }
+.notation a { display: block; padding: 8px; text-decoration: none; color: var(--muted); }
+.notation a:hover { color: var(--teal); text-decoration: underline; }
+.notation tr + tr { border-bottom: 1px solid var(--line); }
 
 /* Reading column */
 .cube-trial,.ridge {margin:30px 0}
@@ -183,7 +208,7 @@
   border-block: 1px solid var(--line);
   overflow-x: auto;
 }
-.notes-eq::after {
+.notes-eq[data-number]::after {
   content: '(' attr(data-number) ')';
   padding-right: 15px;
   font-size: 13px;
@@ -212,6 +237,40 @@
   margin: 0 0 14px;
 }
 .notes-observation p:last-child { margin-bottom: 0; }
+
+/* Pixel prediction */
+.shard-comparison, .seed-interval {
+  margin: 28px 0;
+  padding: clamp(14px, 3vw, 26px);
+  background: var(--light);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-size: 15px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.shard-labels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.08%;
+  margin-top: 8px;
+  text-align: center;
+  font-size: clamp(13px, 1.5vw, 17px);
+  font-weight: 500;
+}
+.prediction-control:not([hidden]) {
+  display: grid;
+  grid-template-columns: auto 1fr 5ch auto;
+  gap: 14px;
+  align-items: center;
+  margin-top: 12px;
+}
+.prediction-control input { width: 100%; min-width: 0; margin: 0; height: 36px; accent-color: var(--teal); }
+.prediction-control output { text-align: right; font-weight: 600; }
+.prediction-control button { border: 1px solid var(--line); padding: 5px 12px; border-radius: 4px; }
+.prediction-control button:hover { background: var(--mint); }
+.shard-comparison figcaption { margin-top: 14px; color: var(--muted); }
+.shard-comparison strong { color: var(--ink); }
 
 /* Two-sample demonstration */
 .shift-example {
@@ -275,6 +334,44 @@
 .notes-results thead { background: var(--mint); }
 .notes-results th { font-weight: 600; }
 .notes-results tr > :last-child { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.notes-methods tr > :last-child { white-space: normal; text-align: left; }
+.notes-methods th:first-child { width: 22%; }
+.notes-methods td:nth-child(2) { width: 23%; }
+.planner-results tr > :nth-child(n+3), .seed-results tr > :nth-child(n+2) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.planner-results td:nth-child(n+3) { white-space: nowrap; }
+
+/* Paired 95% interval. Zero lies 0.78 / 2.28 of the way from the left endpoint. */
+.seed-interval figcaption { font-weight: 600; }
+.interval-plot { position: relative; margin: 14px 24px; height: 96px; }
+.interval-plot::before {
+  content: '';
+  position: absolute;
+  inset: 40px 0 auto;
+  height: 14px;
+  border-inline: 2px solid var(--teal);
+  background: linear-gradient(var(--teal),var(--teal)) center / 100% 4px no-repeat;
+}
+.interval-plot > * { position: absolute; transform: translateX(-50%); }
+.interval-low, .interval-high, .no-change { top: 61px; }
+.interval-high { left: 100%; }
+.no-change { left: 34.21%; color: var(--muted); }
+.no-change::before { content: ''; position: absolute; left: 50%; bottom: 100%; height: 54px; border-left: 1px dashed var(--muted); }
+.interval-mean { top: 7px; left: 50%; }
+.interval-mean::after, .interval-key span::before {
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  background: var(--ink);
+  transform: rotate(45deg);
+}
+.interval-mean::after { position: absolute; left: 50%; top: 40px; transform: translate(-50%, -50%) rotate(45deg); }
+.interval-key { display: flex; gap: 6px 24px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.interval-key span { display: flex; gap: 9px; align-items: center; }
+.interval-key span:last-child::before { background: var(--teal); width: 22px; height: 4px; transform: none; }
 .notes-end { justify-content: space-between; font-size: 15px; }
 
 @media (max-width: 900px) {
@@ -299,6 +396,8 @@
   .notes-body h3 { font-size: 29px; }
   .notes-eq { font-size: 14px; gap: 0; padding-block: 9px; }
   .notes-eq .katex-display { padding-inline: 8px; }
+  .prediction-control:not([hidden]) { grid-template-columns: 1fr 5ch auto; gap: 5px 12px; font-size: 14px; }
+  .prediction-control input { grid-row: 2; grid-column: 1 / -1; }
   .shift-example { padding-inline: 16px; }
   .shift-controls:not([hidden]) { font-size: 13px; gap: 11px; }
   .shift-example dl { gap: 6px; }
@@ -307,6 +406,13 @@
   .notes-results { font-size: 13px; }
   .notes-results :is(th, td) { padding: 10px 4px; }
   .notes-results tr > :last-child { white-space: normal; }
+  .planner-results td:nth-child(n+3) { white-space: normal; }
+  .planner-results thead th:last-child { white-space: nowrap; }
+  .notes-methods thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .notes-methods tr { display: grid; grid-template-columns: 1fr 1fr; }
+  .notes-methods :is(th:first-child, td:nth-child(2)) { width: auto; background: var(--mint); padding: 10px; }
+  .notes-methods td:nth-child(2) { text-align: right; }
+  .notes-methods td:last-child { grid-column: 1 / -1; font-size: 14px; padding: 12px 4px 18px; }
 }
 @media print {
   .notes-layout { display: block; }

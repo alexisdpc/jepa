@@ -1,4 +1,20 @@
 (() => {
+  const probability = document.querySelector('#probability');
+  function updateForecast() {
+    const p = probability.valueAsNumber / 100;
+    // B sits over an opaque A. Its opacity determines the weight of B.
+    document.querySelector('#shard-blend').setAttribute('opacity', (1 - p).toFixed(2));
+    document.querySelector('#probability-out').value = probability.value + '%';
+    document.querySelector('#brightness').textContent = p.toFixed(2);
+  }
+  probability.addEventListener('input', updateForecast);
+  document.querySelector('#equiprobable').addEventListener('click', () => {
+    probability.value = probability.defaultValue;
+    updateForecast();
+  });
+  document.querySelector('.prediction-control').hidden = false;
+  updateForecast();
+
   const split = document.querySelector('#split');
   const panorama = document.querySelector('.ridge-images');
   function rotate() {
@@ -47,6 +63,7 @@
   window.addEventListener('resize', markChapter);
   window.addEventListener('pageshow', () => {
     markChapter();
+    updateForecast();
     updateExample();
   });
   markChapter();

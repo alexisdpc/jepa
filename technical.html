@@ -65,13 +65,13 @@
     <section class="notes-hero page-width" aria-labelledby="notes-title">
       <p class="eyebrow"><span class="tiny-line"></span>The technical companion</p>
       <h1 id="notes-title">From a pair of frames<br>to a <em>plan of action.</em></h1>
-      <p class="notes-lead">A camera sees a robot push a block. Which parts of the image must the model remember to predict the next frame? Which must it remember to choose the next push?</p>
+      <p class="notes-lead">A falling glass can break in many ways. What can a model predict before impact? What information would a robot need to change the outcome?</p>
       <div class="notes-meta">
         <span><strong>Structure</strong> 6 chapters</span>
         <span><strong>Prerequisites</strong> Linear algebra, probability and gradients</span>
         <span><strong>Edition</strong> 15 December 2026</span>
       </div>
-      <p class="notes-scope">We follow one training window through INTACT, examine where information can disappear, and derive the correction in SADL. The last chapter separates the papers’ experiments from the results in the released code.</p>
+      <p class="notes-scope">Start with two possible futures for a glass, then follow a robot’s training clip through INTACT and SADL. In the final chapter, reconstruct the published scores and see how much three training runs can tell us.</p>
       <div class="notes-actions">
         <a href="#prediction" class="button button-dark">Start with prediction <span aria-hidden="true">↓</span></a>
         <a href="#shift-example" class="text-link">Try the BatchNorm example <span aria-hidden="true">→</span></a>
@@ -79,7 +79,7 @@
     </section>
 
     <div class="notes-layout page-width">
-      <aside class="notes-rail" aria-label="Chapter index">
+      <aside class="notes-rail" aria-label="Chapters and notation">
         <details open>
           <summary>In these notes</summary>
           <nav aria-label="Technical chapters">
@@ -93,24 +93,120 @@
             </ol>
           </nav>
         </details>
+        <details class="notation" id="notation">
+          <summary>Notation</summary>
+          <table aria-label="Symbols and their definitions">
+            <tbody>
+              <tr><th colspan="2" scope="rowgroup">Prediction</th></tr>
+              <tr><th scope="row">\(C, Y, y\)</th><td><a href="#pixels">Context, future frame and forecast</a></td></tr>
+              <tr><th scope="row">\(o_t, a_t\)</th><td><a href="#eq-1">Image and action block at step&nbsp;\(t\)</a></td></tr>
+              <tr><th scope="row">\(E, P\)</th><td><a href="#eq-1">Encoder and projector</a></td></tr>
+              <tr><th scope="row">\(h_t, z_t\)</th><td><a href="#eq-1">Encoder output and projected embedding</a></td></tr>
+              <tr><th scope="row">\(A, F\)</th><td><a href="#eq-2">Action encoder and forward model</a></td></tr>
+              <tr><th scope="row">\(\widehat z_{t+1}\)</th><td><a href="#eq-2">Predicted next embedding</a></td></tr>
+              <tr><th scope="row">\(\mathcal L_{\rm pred}\)</th><td><a href="#eq-3">Mean squared prediction error</a></td></tr>
+            </tbody>
+            <tbody>
+              <tr><th colspan="2" scope="rowgroup">Collapse and geometry</th></tr>
+              <tr><th scope="row">\(N, d\)</th><td><a href="#eq-5">Samples and feature dimensions</a></td></tr>
+              <tr><th scope="row">\(H, Z\)</th><td><a href="#eq-5">Stacked encoder and projector outputs</a></td></tr>
+              <tr><th scope="row">\(\bar H, \mu\)</th><td><a href="#eq-5">Centered features and mean vector</a></td></tr>
+              <tr><th scope="row">\(f_H\)</th><td><a href="#eq-5">Fraction of energy due to variation</a></td></tr>
+              <tr><th scope="row">\(c\)</th><td><a href="#shift-example">Offset added to every sample</a></td></tr>
+              <tr><th scope="row">\(\Sigma_U\)</th><td><a href="#eq-8">Covariance of the features in U</a></td></tr>
+              <tr><th scope="row">\(\nu_i, p_i\)</th><td><a href="#rank">Eigenvalue and share of total variance</a></td></tr>
+              <tr><th scope="row">\(F_{\rm exc}\)</th><td><a href="#eq-8">Excitation score</a></td></tr>
+              <tr><th scope="row">\(K, s_i\)</th><td><a href="#eq-10">Whitened cross-covariance and its singular values</a></td></tr>
+              <tr><th scope="row">\(F_{\rm tr}\)</th><td><a href="#eq-11">Transmission score</a></td></tr>
+              <tr><th scope="row">\(\rho, \gamma\)</th><td><a href="#eq-10">Ridge coefficient and scale of the log scores</a></td></tr>
+              <tr><th scope="row">\(D, Z_*\)</th><td><a href="#eq-12">Output regularizer and detached embeddings</a></td></tr>
+              <tr><th scope="row">\(q, k\)</th><td><a href="#eq-12">Demand and available supply</a></td></tr>
+              <tr><th scope="row">\(\mathcal S\)</th><td><a href="#eq-13">SADL penalty</a></td></tr>
+              <tr><th scope="row">\(\lambda_D,\lambda_S\)</th><td><a href="#eq-13">Regularizer and penalty weights</a></td></tr>
+              <tr><th scope="row">\(\epsilon\)</th><td><a href="#eq-13">Small positive stabilizer</a></td></tr>
+            </tbody>
+            <tbody>
+              <tr><th colspan="2" scope="rowgroup">Actions and geometry</th></tr>
+              <tr><th scope="row">\(m_t\)</th><td><a href="#eq-14">Local or goal displacement</a></td></tr>
+              <tr><th scope="row">\(\operatorname{sg}\)</th><td><a href="#eq-14">Stop gradient through this input</a></td></tr>
+              <tr><th scope="row">\(\mu_j,\ell_j\)</th><td><a href="#eq-16">Action mean and log standard deviation</a></td></tr>
+              <tr><th scope="row">\(u_i\)</th><td><a href="#eq-18">Unit ray through a patch</a></td></tr>
+              <tr><th scope="row">\(R_S, R_T\)</th><td><a href="#eq-18">Student and teacher rotations</a></td></tr>
+              <tr><th scope="row">\(\pi\)</th><td><a href="#eq-18">Projection onto the panorama</a></td></tr>
+            </tbody>
+            <tbody>
+              <tr><th colspan="2" scope="rowgroup">Experiments</th></tr>
+              <tr><th scope="row">\(\Delta_i\)</th><td><a href="#seeds">Guarded A minus Direct for one seed, in points</a></td></tr>
+              <tr><th scope="row">\(\bar\Delta, s_\Delta\)</th><td><a href="#seeds">Mean and sample SD of paired changes</a></td></tr>
+              <tr><th scope="row">\(t_{0.975,2}\)</th><td><a href="#seeds">Critical value for a 95% interval with two degrees of freedom</a></td></tr>
+            </tbody>
+          </table>
+        </details>
         <a href="sources.html">References and sources <span aria-hidden="true">↗</span></a>
       </aside>
 
       <article class="notes-body" aria-label="Mathematics and experiments">
         <section id="prediction" aria-labelledby="prediction-title">
           <p class="notes-kicker">01 / Forward prediction</p>
-          <h2 id="prediction-title">What changes after <em>a push?</em></h2>
-          <p>Take a short clip from a demonstration. At time \(t\) we have an image \(o_t\) and a record of what the robot does next. Group five consecutive motor commands into a block \(a_t\). The next image \(o_{t+1}\) shows the result. In this chapter one step always means one such block.</p>
-          <h3>1.1 &nbsp; Two descriptions of a frame</h3>
+          <h2 id="prediction-title">Why predict <em>embeddings?</em></h2>
+          <p>Pause the <a href="index.html#glass">falling glass</a> just before impact. You might be confident it will break and still have no idea where the largest shard will land. What should a predictor do with that uncertainty?</p>
+          <h3 id="pixels">1.1 &nbsp; The average of two possible futures</h3>
+          <p>Suppose two patterns of shards, A and B, are equally likely given everything visible so far. A particular pixel catches a bright reflection in A and stays dark in B. If its possible values are 1 and 0, a single prediction \(y\) has expected squared error</p>
+          <div class="notes-eq">\[ \tfrac12(1-y)^2+\tfrac12(0-y)^2
+            = (y-\tfrac12)^2+\tfrac14. \]</div>
+          <p>The best prediction is half brightness. Apply that rule at every pixel and the two patterns blur together. A faint shard appears in each of two places even though the real shard can land in only one.</p>
+          <figure class="shard-comparison" aria-label="Two possible outcomes and their probability-weighted pixel average">
+            <svg viewBox="0 0 720 147" width="100%" role="img" aria-label="Glass shards lie in different places in A and B. The last panel blends the two arrangements according to their probabilities.">
+              <defs>
+                <g id="shard-floor">
+                  <rect width="230" height="147" rx="5" fill="#0b3537"/>
+                  <path d="M0 49H230M0 98H230M45 0V147M115 0V147M185 0V147" fill="none" stroke="#24514e"/>
+                </g>
+                <g id="shard-a" fill="#b9e5d4" stroke="#ecfff2" stroke-width="1.6" stroke-linejoin="round">
+                  <use href="#shard-floor" stroke="none"/>
+                  <path d="M23 59 84 45 71 81Z M50 95 79 87 72 112Z M101 107 94 81 123 103Z M111 22 145 33 123 50Z M153 71 164 63 169 74Z M168 99 195 103 186 112Z"/>
+                  <path d="M71 81 84 45 91 50Z M72 112 79 87 83 93Z M145 33 123 50 126 55Z" fill="#77ad9e" stroke="none"/>
+                  <path d="M105 62 113 61 110 68Z M33 72 45 77 37 83Z M198 31 192 24 200 26Z" fill="#f2ca85" stroke="none"/>
+                </g>
+                <g id="shard-b" fill="#b9e5d4" stroke="#ecfff2" stroke-width="1.6" stroke-linejoin="round">
+                  <use href="#shard-floor" stroke="none"/>
+                  <path d="M134 65 194 53 170 92Z M102 56 122 75 99 92Z M31 34 46 32 41 42Z M68 111 87 123 55 125Z M83 21 95 41 71 40Z M139 105 153 128 129 122Z"/>
+                  <path d="M170 92 194 53 199 58Z M99 92 122 75 120 82Z M153 128 139 105 145 108Z" fill="#77ad9e" stroke="none"/>
+                  <path d="M55 58 62 68 56 72Z M156 28 168 23 163 30Z M201 109 206 119 194 111Z" fill="#f2ca85" stroke="none"/>
+                </g>
+              </defs>
+              <use href="#shard-a"/>
+              <use href="#shard-b" x="245"/>
+              <use href="#shard-a" x="490"/>
+              <use id="shard-blend" href="#shard-b" x="490" opacity=".5"/>
+            </svg>
+            <div class="shard-labels" aria-hidden="true"><span>A</span><span>B</span><span>Pixel mean</span></div>
+            <div class="prediction-control" hidden>
+              <label for="probability">Probability of A</label>
+              <input type="range" id="probability" min="0" max="100" step="1" value="50" aria-describedby="forecast-caption">
+              <output for="probability" id="probability-out">50%</output>
+              <button type="button" id="equiprobable">Reset</button>
+            </div>
+            <figcaption id="forecast-caption">For the pixel that lights up only in A, the best brightness is <strong id="brightness">0.50</strong> on a scale from 0 to 1. Both outcomes still agree that the glass broke.</figcaption>
+          </figure>
+          <p>In general, let \(C\) be the context and \(Y\) the future frame. For a single deterministic forecast under squared loss, the optimal answer is the conditional mean.</p>
+          <div class="notes-eq">\[ \underset{y}{\operatorname{argmin}}\;
+            \mathbb E[\|Y-y\|_2^2\mid C] = \mathbb E[Y\mid C]. \]</div>
+          <p>A model that samples possible futures can produce different sharp images. Here we keep the single forecast and change the target. If an embedding records whether the glass broke and discards the exact shard positions, A and B have the same embedding. Their average is now useful for answering “Did it break?” It would be useless for locating the shards.</p>
+          <p>Squared loss still favors the mean in embedding space. The freedom to learn that space creates a shortcut. An encoder could also discard the difference between intact and broken glass. If it discards <em>every</em> difference, prediction becomes trivial. That is <a href="#collapse">representation collapse</a>.</p>
+
+          <h3>1.2 &nbsp; Two descriptions of a frame</h3>
+          <p>Now take a clip of a robot pushing a block. At time \(t\) we have an image \(o_t\) and a record of what the robot does next. Group five consecutive motor commands into a block \(a_t\). The next image \(o_{t+1}\) shows the result. In this chapter one step always means one such block.</p>
           <p>An encoder \(E\) compresses the frame into a vector \(h_t\). A projector \(P\) transforms this vector into a second vector \(z_t\) in the space where we measure prediction error. In this Joint-Embedding Predictive Architecture (JEPA), the observed and target frames share the same encoding path.</p>
           <div class="notes-eq" id="eq-1" data-number="1">\[ h_t=E(o_t), \qquad z_t=P(h_t). \]</div>
           <p>The distinction matters. In the released SADL model, both vectors have 192 coordinates. Even so, an operation inside the projector can remove information shared by every frame in a batch. We will isolate that operation in Chapter 2.</p>
-          <h3>1.2 &nbsp; Seven predictions from eight frames</h3>
+          <h3>1.3 &nbsp; Seven predictions from eight frames</h3>
           <p>Index a clip from 0 to 7. Let \(A\) embed an action block. The forward model \(F\) sees the current state and action, plus up to two earlier pairs. For \(t=0,\ldots,6\), put \(b=\max(0,t-2)\). Colons denote inclusive slices.</p>
           <div class="notes-eq" id="eq-2" data-number="2">\[ \widehat z_{t+1}=F\big(z_{b:t}, A(a_{b:t})\big). \]</div>
           <p>At \(t=0\), only one pair exists. By \(t=3\), the oldest pair has fallen out of the window. At no point does the predictor get to inspect the frame it must forecast. The training procedure can still encode that frame separately to obtain the target.</p>
           <div class="notes-eq" id="eq-3" data-number="3">\[ \mathcal L_{\rm pred}=\frac{1}{7d}\sum_{t=0}^{6}\|\widehat z_{t+1}-z_{t+1}\|_2^2. \]</div>
-          <p>Here \(d\) is the number of coordinates of \(z_t\). The average above is for one clip. Training averages over clips as well. Since the target is learned, the encoder could output a constant for every frame and the predictor could repeat that constant. The loss would be zero even if the model had learned nothing about pushing.</p>
+          <p>Here \(d\) is the number of coordinates of \(z_t\). The average above is for one clip. Training averages over clips as well. A constant embedding and a predictor that repeats it drive equation 3 to zero.</p>
+          <p>The baseline, <a href="sources.html#lewm">LeWorldModel (LeWM)</a>, trains its encoder and predictor together. It adds a second objective that encourages a Gaussian distribution of embeddings. <a href="sources.html#lejepa">LeJEPA</a> introduced this test as Sketched Isotropic Gaussian Regularization (SIGReg).</p>
           <details class="notes-more">
             <summary>How does SIGReg discourage this constant solution?</summary>
             <div>
@@ -180,8 +276,21 @@
 
           <h3>2.2 &nbsp; What the example establishes</h3>
           <p>Squaring the samples \(c-1\) and \(c+1\) and adding gives \(2(c^2+1)\). The centered energy is always 2. Hence \(f_H=1/(1+c^2)\). At \(c=3\), only one tenth of the energy carries sample differences. At \(c=10\), less than one percent does.</p>
-          <p>This example isolates a blind direction. The two samples remain distinguishable, so a falling energy fraction alone would be weak evidence of lost information. The SADL authors also examine the spread across directions and test how well the resulting representations support control.</p>
-          <p class="notes-cite">See <a href="https://arxiv.org/pdf/2611.21596v1#page=4">SADL, §3.1 and Figure 2</a> for the Jacobian argument and <a href="https://arxiv.org/pdf/2611.21596v1#page=7">Table 1</a> for measurements on fixed inputs.</p>
+          <p>The samples stay two units apart throughout. A falling variation share alone is weak evidence of information loss. We also need to ask how many independent directions carry the remaining differences.</p>
+          <h3 id="rank">2.3 &nbsp; How many directions are left?</h3>
+          <p>Imagine a cloud of points in three dimensions. If all points coincide, we have <strong>complete collapse</strong>. If they spread out along one line, their positions can still differ, but a single coordinate along the line describes all the variation. This is <strong>dimensional collapse</strong>.</p>
+          <p>The <strong>rank</strong> of the centered matrix \(\bar H\) counts the independent directions of variation. Even a speck of noise off the line can increase this count. <strong>Effective rank</strong> asks how evenly the variance is distributed among directions.</p>
+          <p>Let \(\nu_i\) be the eigenvalues of the centered covariance, each measuring variance along one principal direction. When their sum is positive, divide each by the total and take the exponential of the entropy of those shares.</p>
+          <div class="notes-eq">\[ p_i=\frac{\nu_i}{\sum_j\nu_j},\qquad
+            \operatorname{erank}(H)=\exp\!\left(-\sum_i p_i\log p_i\right). \]</div>
+          <p>Use \(0\log 0=0\). Two equal shares give effective rank 2. A 99% and 1% split gives about 1.06, even though the exact rank is still 2. At complete collapse the total variance vanishes, so there are no shares to normalize. Close to that limit, numerical noise can produce a misleadingly high effective rank.</p>
+          <div class="notes-observation">
+            <h4>What did 192 coordinates buy?</h4>
+            <p>After one epoch in SADL’s four-task experiments, the encoder used roughly <strong>15–17 effective directions out of 192</strong> with SIGReg alone. The mean cosine similarity between distinct samples was about <strong>0.96</strong>. A cosine near one means that the uncentered vectors pointed nearly the same way. With SADL, effective rank rose to about 53 and mean cosine fell below 0.02.</p>
+            <p>These are medians across tasks and training seeds on fixed inputs, with ten seeds for LeWM and three for INTACT. The authors classified runs as collapsed or degraded separately at the end of epoch two.</p>
+          </div>
+          <p><strong>Spread</strong> measures how far samples move from their mean. <strong>Effective rank</strong> measures how broadly they share that variation across directions. <strong>Prediction error</strong> measures how close the forecast comes to the target. A tiny cloud can have high effective rank, and a single point can have zero prediction error.</p>
+          <p class="notes-cite">See <a href="https://arxiv.org/pdf/2611.21596v1#page=4">SADL, §3.1 and Figure 2</a> for the Jacobian argument, <a href="https://arxiv.org/pdf/2611.21596v1#page=7">Table 1</a> for the measurements and <a href="https://arxiv.org/pdf/2611.21596v1#page=40">page 40</a> for the covariance convention used in the <a href="https://github.com/zju3dv/SADL/blob/45dc31a0c7019231932fe28dce28d49037a8cdda/src/engine.py#L330-L337">training diagnostics</a>.</p>
         </section>
 
         <section id="sadl" aria-labelledby="sadl-title">
@@ -237,6 +346,35 @@
             <p>At a fully constant endpoint, excitation and demand are both zero. The added term then provides no correction. Recovery from a nearly collapsed model with positive demand is a different case.</p>
           </div>
           <p class="notes-cite">Compare <a href="https://arxiv.org/pdf/2611.21596v1#page=5">SADL, equations 3–10</a> with <a href="https://github.com/zju3dv/SADL/blob/45dc31a0c7019231932fe28dce28d49037a8cdda/src/model/collapse_study/regularizers.py#L766-L788">the implemented penalty</a>. The <a href="https://github.com/zju3dv/SADL/blob/45dc31a0c7019231932fe28dce28d49037a8cdda/src/engine.py#L56-L60">training engine</a> sets \(\gamma=9\) and \(\rho=10^{-3}\).</p>
+          <h3 id="methods">3.4 &nbsp; Where can training intervene?</h3>
+          <p>Follow one example from its encoder output \(H\) through the projector to \(Z\), then to the target used to score a prediction. The methods below intervene at different points. One model can use several of them together.</p>
+          <table class="notes-results notes-methods">
+            <caption>Four ways to discourage collapse</caption>
+            <thead><tr><th scope="col">Method</th><th scope="col">Where it acts</th><th scope="col">What changes during training</th></tr></thead>
+            <tbody>
+              <tr>
+                <th scope="row"><a href="sources.html#ijepa">I-JEPA</a>, <a href="sources.html#vjepa">V-JEPA</a> and <a href="sources.html#panorama">360°-JEPA</a></th>
+                <td>Target encoder</td>
+                <td>Block gradients through the target. Update the teacher by a moving average of the student’s weights so the target changes slowly.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="sources.html#lejepa">SIGReg</a></th>
+                <td>Output embeddings</td>
+                <td>Test whether projections onto random directions follow a standard Gaussian. A constant batch fails this test.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="sources.html#vicreg">VICReg</a></th>
+                <td>Output embeddings</td>
+                <td>Encourage two views to agree while keeping each coordinate’s spread above a threshold and penalizing covariance between different coordinates.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="sources.html#sadl">SADL</a></th>
+                <td>Encoder output \(H\)</td>
+                <td>Keep the output regularizer. Add a direct correction to the encoder whenever its excitation or transmission falls short of demand.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>Consider the <a href="#shift-example">common shift in Chapter 2</a>. Any test that sees only the unchanged \(Z\) gives the same answer. SADL can respond because it also observes \(H\). The <a href="#panorama">panorama example</a> illustrates a different choice, controlling how the target itself evolves.</p>
         </section>
 
         <section id="intact" aria-labelledby="intact-title">
@@ -280,7 +418,14 @@
             </div>
             <figcaption>The two planners received the same start and goal. In these illustrations the dashed line marks the desired height. See the actual paired Cube episode at epoch five in <a href="https://arxiv.org/pdf/2607.26056v2#page=1">INTACT, Figure 1 ↗</a></figcaption>
           </figure>
-          <p>For a five-block plan this still requires five forward steps. The controller executes the first five primitive commands, observes the environment again and replans. Guarded A adds local search around the proposed plan. Its budget is 128 samples in each of three rounds, plus a separate check of the final mean.</p>
+          <p><strong>Direct</strong> builds one plan. For a five-block horizon it still runs the forward model five times, but it samples zero alternative plans. How often the robot looks again depends on the experiment. The <a href="https://arxiv.org/pdf/2607.26056v2#page=10">main INTACT simulations</a> execute all five blocks before replanning. The <a href="https://github.com/zju3dv/SADL/blob/45dc31a0c7019231932fe28dce28d49037a8cdda/README.md#evaluation-protocol">SADL release</a> replans after one block of five primitive actions.</p>
+          <h3 id="search">4.4 &nbsp; What does search cost?</h3>
+          <p>The <a href="sources.html#lewm">LeWorldModel (LeWM)</a> baseline uses the cross-entropy method (CEM). It samples action sequences, predicts their outcomes, and uses the best candidates to update its sampling distribution. With 300 candidates in each of 30 rounds, it tests 9,000 sequences per plan.</p>
+          <p><strong>Guarded A</strong> starts from the Direct plan and searches nearby. It keeps the original plan as an option and checks the final mean separately. The authors count candidate slots across three rounds of 128 samples.</p>
+          <div class="notes-eq">\[ \frac{128\times3}{300\times30}
+            =\frac{384}{9{,}000}\approx 4.27\%. \]</div>
+          <p>That fraction measures the search budget. For actual timings, <a href="https://arxiv.org/pdf/2607.26056v2#page=5">INTACT Table II</a> compares planners on the same task-specific INTACT checkpoints. Direct took 3.9–4.8 ms per plan, Guarded A took 203 ms and Pure CEM with the actor disabled took 1,650 ms.</p>
+          <p>In the separate <a href="https://arxiv.org/pdf/2607.26056v2#page=7">physical ClickBell experiment</a>, Direct took <strong>15–16 ms on an RTX 5060</strong> for planner inference. The robot executed one action block before looking again. The timing covers the planner, excluding the time it took the arm to reach the bell.</p>
           <p class="notes-cite">Follow <a href="https://arxiv.org/pdf/2607.26056v2#page=3">INTACT, equations 2–4</a>, <a href="https://github.com/zju3dv/INTACT-JEPA/blob/f0907464299f29a19844fdcae835f8a47749e5d9/train.py#L79-L197">the paired training labels</a> and <a href="https://github.com/zju3dv/INTACT-JEPA/blob/f0907464299f29a19844fdcae835f8a47749e5d9/jepa.py#L253-L273">the Direct loop</a>.</p>
         </section>
 
@@ -289,7 +434,9 @@
           <h2 id="panorama-title">One ray, <em>two views.</em></h2>
           <p>There is another way to form a predictive pair. Keep a panoramic camera at a fixed point and rotate its coordinate frame. A lamp that was straight ahead may appear near the top of the new image. Its pixel coordinates have changed, yet its direction in the room is the same.</p>
           <h3>5.1 &nbsp; Find the target patch</h3>
-          <p>In 360°-JEPA, the student sees a masked panorama. A teacher, whose parameters track a moving average of the student’s, sees a complete version. Let \(u_i\) be a unit direction through student patch \(i\). Rotations \(R_S\) and \(R_T\) take the respective views into a common frame. Write \(\pi\) for projection onto the rectangular panorama.</p>
+          <p>In 360°-JEPA, the student sees a masked panorama and the teacher sees a complete version. The prediction loss updates the student and predictor while holding the teacher’s answer fixed. After the step, the teacher’s weights move a little toward the student’s new weights.</p>
+          <p>This is the <a href="#methods">moving-average strategy</a> from Chapter 3. The student cannot lower its current error by moving the teacher’s answer toward its own guess. The slowly changing target helps stabilize training, though a pair of networks that already output the same constant could still agree perfectly.</p>
+          <p>Where in the teacher’s view should the student look for its answer? Let \(u_i\) be a unit direction through student patch \(i\). Rotations \(R_S\) and \(R_T\) take the respective views into a common frame. Write \(\pi\) for projection onto the rectangular panorama.</p>
           <div class="notes-eq" id="eq-18" data-number="18">\[ u_{\rm world}=R_S u_i,\qquad
               x_{\rm teacher}=\pi\big(R_T^{-1}R_Su_i\big). \]</div>
           <p>First express the ray in the room. Then undo the teacher’s orientation to locate the same ray on its grid. No scene depth is needed for this pure rotation. Moving the camera to a different point would introduce parallax and break this correspondence.</p>
@@ -309,16 +456,18 @@
         <section id="evaluation" aria-labelledby="evaluation-title">
           <p class="notes-kicker">06 / Experiments</p>
           <h2 id="evaluation-title">What does <em>95%</em> measure?</h2>
-          <p>Three reported numbers sit close to 95%. Each answers a different question. Start by fixing the training recipe, the planner, and the unit over which results were averaged.</p>
-          <table class="notes-results">
-            <caption>Direct control · four-task mean success after one epoch</caption>
-            <thead><tr><th scope="col">Experiment</th><th scope="col">Training</th><th scope="col">Mean ± SD</th></tr></thead>
+          <p>Does it help to search around the actor’s plan? Read across a row to compare the two planners on the same trained models. Moving down the table changes the training conditions.</p>
+          <table class="notes-results planner-results">
+            <caption>INTACT success across four tasks · mean ± sample SD over three training seeds. A dash means the cited table omits that result.</caption>
+            <thead><tr><th scope="col">Source</th><th scope="col">Training</th><th scope="col">Direct</th><th scope="col">Guarded A</th></tr></thead>
             <tbody>
-              <tr><th scope="row"><a href="https://arxiv.org/pdf/2607.26056v2#page=5">INTACT, Table I</a></th><td>Separate models</td><td>95.61 ± 0.59%</td></tr>
-              <tr><th scope="row"><a href="https://arxiv.org/pdf/2611.21596v1#page=9">SADL, Table 4</a></th><td>Joint, SIGReg + SADL</td><td>95.6 ± 0.2%</td></tr>
-              <tr><th scope="row"><a href="https://github.com/zju3dv/SADL/blob/45dc31a0c7019231932fe28dce28d49037a8cdda/RESULTS.md">SADL release</a></th><td>Joint, shared BatchNorm</td><td>94.78 ± 0.35%</td></tr>
+              <tr><th scope="row"><a href="https://arxiv.org/pdf/2607.26056v2#page=5">INTACT, Table I</a></th><td>Separate models, 1 epoch</td><td>95.61 ±&nbsp;0.59%</td><td>96.58 ±&nbsp;0.44%</td></tr>
+              <tr><th scope="row"><a href="https://arxiv.org/pdf/2611.21596v1#page=9">SADL, Table 4</a></th><td>Joint, SIGReg + SADL, 1 epoch</td><td>95.6 ±&nbsp;0.2%</td><td>—</td></tr>
+              <tr><th scope="row"><a href="https://github.com/zju3dv/SADL/blob/45dc31a0c7019231932fe28dce28d49037a8cdda/RESULTS.md">SADL release</a></th><td>Joint, shared BatchNorm, 1 epoch</td><td>94.78 ±&nbsp;0.35%</td><td>95.14 ±&nbsp;0.34%</td></tr>
+              <tr><th scope="row"><a href="https://arxiv.org/pdf/2607.26056v2#page=6">INTACT, Table III</a></th><td>Shared encoder, 5 epochs</td><td>91.22 ±&nbsp;0.51%</td><td>90.53 ±&nbsp;0.32%</td></tr>
             </tbody>
           </table>
+          <p>In the original INTACT study, Guarded A raised the task-specific average by 0.97 percentage points. For the shared encoder at epoch five it lowered the average from <strong>91.22% to 90.53%</strong>. Checking more plans can hurt when the forward model ranks a worse action above the actor’s first choice. These averages alone cannot tell us why the effect changed.</p>
           <h3>6.1 &nbsp; Which comparison isolates SADL?</h3>
           <p>Use the matched pair within the second row’s source. Table 4 gives \(28.2\pm6.4\%\) without the supply term and \(95.6\pm0.2\%\) with it, a difference of 67.4 percentage points at epoch one. These are three-seed results for joint INTACT with SIGReg. Comparing the first and third rows above would change several variables at once.</p>
           <p>A separate diagnostic asks how often variation nearly vanished. In <a href="https://arxiv.org/pdf/2611.21596v1#page=7">SADL Table 1</a>, the authors classify a seed as collapsed if \(f_H&lt;0.05\) on a fixed probe at the end of training. For LeWM with Flash attention and SIGReg, five of ten seeds collapsed without SADL and zero of ten with it. This count concerns the end of epoch two. The success column in that table generally reports epoch one.</p>
@@ -333,10 +482,44 @@
           <div class="notes-eq" id="eq-19" data-number="19">\[ \operatorname{SR}_{\rm macro}
             =\frac{85.67+100+93.44+100}{4}\%
             \approx94.78\%. \]</div>
-          <p>Those task means are PushT, Cube, Reacher and TwoRoom in order. To compute the reported standard deviation, first average across tasks separately for each training seed, then take the sample standard deviation of the three resulting macro scores. Treating all episodes as independent training runs would measure a different source of uncertainty.</p>
+          <p>Those task means are PushT, Cube, Reacher and TwoRoom in order. To recover the standard deviation, first compute the four-task score separately for each training seed. The 1,200 episodes for one seed all test the same trained model. Training the model again gives us a new observation of how much that score varies.</p>
+          <h3 id="seeds">6.4 &nbsp; What can three seeds tell us?</h3>
+          <p>The <a href="https://github.com/zju3dv/SADL/blob/45dc31a0c7019231932fe28dce28d49037a8cdda/RESULTS.md">SADL release table</a> lists each seed’s success rate per task. Each rate comes from 300 episodes, so we can recover integer counts even after rounding. For example, 85.3% corresponds to 256 successes out of 300. Summing the four task counts gives the following comparison.</p>
+          <table class="notes-results seed-results">
+            <caption>Joint INTACT in the SADL release · successes out of 1,200 per planner, followed by the difference in percentage points</caption>
+            <thead><tr><th scope="col">Seed</th><th scope="col">Direct</th><th scope="col">Guarded A</th><th scope="col">Change</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">3072</th><td>1,134</td><td>1,138</td><td>+0.33</td></tr>
+              <tr><th scope="row">3073</th><td>1,142</td><td>1,141</td><td>−0.08</td></tr>
+              <tr><th scope="row">3074</th><td>1,136</td><td>1,146</td><td>+0.83</td></tr>
+            </tbody>
+          </table>
+          <p>These counts reproduce the reported means and sample standard deviations for both planners. <strong>Only PushT improved on all three seeds</strong>, with 8, 7 and 7 extra successes out of 300. On Reacher the changes were −2, −6 and +5 successes. Cube and TwoRoom either tied or lost ground.</p>
+          <p>Across the four tasks, Guarded A averaged <strong>+0.36 percentage points</strong> over Direct. An approximate paired 95% confidence interval runs from <strong>−0.78 to +1.50 points</strong>. The interval includes zero. Three runs leave both a small loss and a gain plausible.</p>
+          <figure class="seed-interval">
+            <figcaption>Guarded A minus Direct, in percentage points</figcaption>
+            <div class="interval-plot" aria-hidden="true">
+              <span class="no-change">0</span>
+              <span class="interval-low">−0.78</span>
+              <strong class="interval-mean">+0.36</strong>
+              <span class="interval-high">+1.50</span>
+            </div>
+            <div class="interval-key" aria-hidden="true"><span>Mean change</span><span>95% confidence interval</span></div>
+          </figure>
+          <details class="notes-more">
+            <summary>How does the paired interval work?</summary>
+            <div>
+              <p>Compare the two planners on each trained model before averaging. Let \(\Delta_i\) be Guarded A’s score minus Direct’s score for seed \(i\), in percentage points. The three differences are \(4/12\), \(-1/12\) and \(10/12\), since 12 extra successes out of 1,200 add one point. Using unrounded values, the sample mean is \(\bar\Delta\approx0.3611\) and the sample standard deviation is \(s_\Delta\approx0.4590\).</p>
+              <div class="notes-eq">\[ \bar\Delta\ \pm\ t_{0.975,2}\frac{s_\Delta}{\sqrt{3}}
+                \approx 0.3611\ \pm\ 4.303\frac{0.4590}{\sqrt{3}}
+                \approx 0.36\ \pm\ 1.14 . \]</div>
+              <p>Three independent training runs leave two degrees of freedom. The two-sided Student’s \(t\) interval assumes approximately normal differences across seeds, an assumption we can barely assess with three observations. This guide’s calculation holds the tasks and evaluation protocol fixed.</p>
+              <p>For a single planner with a reported SD of 0.35 points, the same rule gives a 95% margin of \(4.303\times0.35/\sqrt{3}\approx0.87\) points around its mean. The paired comparison uses the spread of the differences instead.</p>
+            </div>
+          </details>
           <div class="notes-observation">
             <h4>Where the evidence ends</h4>
-            <p>These experiments measure representation health and short-horizon control under specific conditions. They leave open what happens with unfamiliar dynamics, much longer plans and other kinds of observations. The numbers here come from the authors’ papers and release tables. An independent reproduction would require training or evaluating the corresponding checkpoints under the same protocols.</p>
+            <p>These experiments measure representation health and short-horizon control under specific conditions. They leave open what happens with unfamiliar dynamics, much longer plans and other kinds of observations. We reconstructed the counts and intervals from published scores. An independent reproduction would require training or evaluating the corresponding checkpoints under the same protocols.</p>
           </div>
         </section>
         <nav class="notes-end" aria-label="Continue reading">
@@ -351,6 +534,7 @@
     <a href="https://alexisdpc.github.io/yang-mills/">Yang–Mills <span aria-hidden="true">↗</span></a>
     <a href="https://alexisdpc.github.io/riemann/">Riemann <span aria-hidden="true">↗</span></a>
     <a href="sources.html#credits">Image credits</a>
+    <a href="sources.html#privacy">Counter privacy</a>
     <a href="#top">Back to top ↑</a>
   </footer>
 </body>

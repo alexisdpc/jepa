@@ -27,7 +27,10 @@ const preview = readFileSync(join(root, 'assets/jepa-preview.png'));
 if (preview.readUInt32BE(16) !== 1200 || preview.readUInt32BE(20) !== 630) {
   failures.push('Expected a 1200 × 630 preview image.');
 }
-const versions = new Set(['2301.08243v3', '2506.09985v1', '2607.26056v2', '2611.21596v1', '2612.22573v1']);
+const versions = new Set([
+  '2105.04906v3', '2301.08243v3', '2404.08471v1', '2506.09985v1', '2511.08544v3',
+  '2603.19312v3', '2607.26056v2', '2611.21596v1', '2612.22573v1',
+]);
 const katex = { exports: {} };
 runInNewContext(read('assets/vendor/katex/katex.min.js'), { module: katex, exports: katex.exports });
 
