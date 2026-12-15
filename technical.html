@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3537">
+  <meta name="author" content="Alexis Plascencia">
+  <meta name="description" content="Technical notes on JEPA, with a worked BatchNorm example, the mathematics of SADL, INTACT’s paired action loss, and a guide to the reported benchmarks.">
+  <title>Technical notes — Has JEPA been solved?</title>
+  <link rel="canonical" href="https://alexisdpc.github.io/jepa/technical.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://alexisdpc.github.io/jepa/technical.html">
+  <meta property="og:title" content="Technical notes — Has JEPA been solved?">
+  <meta property="og:description" content="Technical notes on JEPA, with a worked BatchNorm example, the mathematics of SADL, INTACT’s paired action loss, and a guide to the reported benchmarks.">
+  <meta property="og:image" content="https://alexisdpc.github.io/jepa/assets/jepa-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:alt" content="Has JEPA been solved? A masked mountain photograph connects to a surface of predicted features. A visual field guide by Alexis Plascencia.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Technical notes — Has JEPA been solved?">
+  <meta name="twitter:description" content="Technical notes on JEPA, with a worked BatchNorm example, the mathematics of SADL, INTACT’s paired action loss, and a guide to the reported benchmarks.">
+  <meta name="twitter:image" content="https://alexisdpc.github.io/jepa/assets/jepa-preview.png">
+  <meta name="twitter:image:alt" content="A masked mountain photograph connects to a surface of predicted features.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/technical.css">
+  <script defer data-math-dependency src="assets/vendor/katex/katex.min.js"></script>
+  <script defer data-math-dependency src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="assets/math.js"></script>
+  <script defer src="assets/app.js"></script>
+  <script defer src="assets/counters.js"></script>
+  <script defer src="assets/technical.js"></script>
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+  <header class="site-header" id="top">
+    <a class="brand" href="index.html" aria-label="JEPA field guide home">
+      <img src="assets/favicon.svg" alt="" width="38" height="38">
+      <span>JEPA<span class="brand-sub">A visual field guide</span></span>
+    </a>
+    <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav">Menu</button>
+    <nav id="main-nav" aria-label="Main navigation">
+      <a href="index.html">Overview</a>
+      <a href="index.html#glass">Explore</a>
+      <a href="technical.html" aria-current="page">Technical notes</a>
+      <a href="sources.html">References</a>
+      <a href="https://alexisdpc.github.io/yang-mills/">Yang–Mills <span aria-hidden="true">↗</span></a>
+      <a href="https://alexisdpc.github.io/riemann/">Riemann <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <div class="author-strip page-width">
+    <p>Created by <a href="https://alexisplascencia.com" rel="author">Alexis Plascencia <span aria-hidden="true">↗</span></a></p>
+    <span>First edition <b>·</b> <time datetime="2026-12-15">15 December 2026</time></span>
+    <div class="visit-counters" role="group" aria-label="JEPA field guide counters">
+      <span class="visit-total" data-visit-counter data-counter-state="loading" data-counter-url="https://hitscounter.dev/api/hit?url=https%3A%2F%2Falexisdpc.github.io%2Fjepa%2F&amp;output=json" role="img" aria-label="Total website visits loading" title="Page visits across the JEPA guide, technical notes and references, counted by HitsCounter.dev"><span class="visit-total-label">Visits</span><span class="visit-total-value">—</span></span>
+      <img src="https://hits.sh/alexisdpc.github.io/jepa.svg?label=Hits&amp;color=2e8177" alt="JEPA page hits from Hits.sh" height="20" decoding="async" referrerpolicy="no-referrer" title="Hits across the JEPA guide, counted by Hits.sh">
+      <span class="visit-total hits-fallback" hidden title="Hits.sh is unavailable" aria-label="Page hits temporarily unavailable" role="img"><span class="visit-total-label">Hits</span><span class="visit-total-value">—</span></span>
+    </div>
+  </div>
+  <main id="main">
+    <section class="notes-hero page-width" aria-labelledby="notes-title">
+      <p class="eyebrow"><span class="tiny-line"></span>The technical companion</p>
+      <h1 id="notes-title">From a pair of frames<br>to a <em>plan of action.</em></h1>
+      <p class="notes-lead">A camera sees a robot push a block. Which parts of the image must the model remember to predict the next frame? Which must it remember to choose the next push?</p>
+      <div class="notes-meta">
+        <span><strong>Structure</strong> 6 chapters</span>
+        <span><strong>Prerequisites</strong> Linear algebra, probability and gradients</span>
+        <span><strong>Edition</strong> 15 December 2026</span>
+      </div>
+      <p class="notes-scope">We follow one training window through INTACT, examine where information can disappear, and derive the correction in SADL. The last chapter separates the papers’ experiments from the results in the released code.</p>
+      <div class="notes-actions">
+        <a href="#prediction" class="button button-dark">Start with prediction <span aria-hidden="true">↓</span></a>
+        <a href="#shift-example" class="text-link">Try the BatchNorm example <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <div class="notes-layout page-width">
+      <aside class="notes-rail" aria-label="Chapter index">
+        <details open>
+          <summary>In these notes</summary>
+          <nav aria-label="Technical chapters">
+            <ol>
+              <li><a href="#prediction">Predicting a representation</a></li>
+              <li><a href="#collapse">What BatchNorm hides</a></li>
+              <li><a href="#sadl">Supply and demand</a></li>
+              <li><a href="#intact">From intent to action</a></li>
+              <li><a href="#panorama">One ray, two views</a></li>
+              <li><a href="#evaluation">Reading the experiments</a></li>
+            </ol>
+          </nav>
+        </details>
+        <a href="sources.html">References and sources <span aria-hidden="true">↗</span></a>
+      </aside>
+
+      <article class="notes-body" aria-label="Mathematics and experiments">
+        <section id="prediction" aria-labelledby="prediction-title">
+          <p class="notes-kicker">01 / Forward prediction</p>
+          <h2 id="prediction-title">What changes after <em>a push?</em></h2>
+          <p>Take a short clip from a demonstration. At time \(t\) we have an image \(o_t\) and a record of what the robot does next. Group five consecutive motor commands into a block \(a_t\). The next image \(o_{t+1}\) shows the result. In this chapter one step always means one such block.</p>
+          <h3>1.1 &nbsp; Two descriptions of a frame</h3>
+          <p>An encoder \(E\) compresses the frame into a vector \(h_t\). A projector \(P\) transforms this vector into a second vector \(z_t\) in the space where we measure prediction error. In this Joint-Embedding Predictive Architecture (JEPA), the observed and target frames share the same encoding path.</p>
+          <div class="notes-eq" id="eq-1" data-number="1">\[ h_t=E(o_t), \qquad z_t=P(h_t). \]</div>
+          <p>The distinction matters. In the released SADL model, both vectors have 192 coordinates. Even so, an operation inside the projector can remove information shared by every frame in a batch. We will isolate that operation in Chapter 2.</p>
+          <h3>1.2 &nbsp; Seven predictions from eight frames</h3>
+          <p>Index a clip from 0 to 7. Let \(A\) embed an action block. The forward model \(F\) sees the current state and action, plus up to two earlier pairs. For \(t=0,\ldots,6\), put \(b=\max(0,t-2)\). Colons denote inclusive slices.</p>
+          <div class="notes-eq" id="eq-2" data-number="2">\[ \widehat z_{t+1}=F\big(z_{b:t}, A(a_{b:t})\big). \]</div>
+          <p>At \(t=0\), only one pair exists. By \(t=3\), the oldest pair has fallen out of the window. At no point does the predictor get to inspect the frame it must forecast. The training procedure can still encode that frame separately to obtain the target.</p>
+          <div class="notes-eq" id="eq-3" data-number="3">\[ \mathcal L_{\rm pred}=\frac{1}{7d}\sum_{t=0}^{6}\|\widehat z_{t+1}-z_{t+1}\|_2^2. \]</div>
+          <p>Here \(d\) is the number of coordinates of \(z_t\). The average above is for one clip. Training averages over clips as well. Since the target is learned, the encoder could output a constant for every frame and the predictor could repeat that constant. The loss would be zero even if the model had learned nothing about pushing.</p>
+          <details class="notes-more">
+            <summary>How does SIGReg discourage this constant solution?</summary>
+            <div>
+              <p>Pick a random unit direction \(v\). At one time index, project each of the \(B\) embeddings onto \(v\). The empirical characteristic function of these scalars is</p>
+              <div class="notes-eq" id="eq-4" data-number="4">\[ \widehat\varphi_v(s)=\frac1B\sum_{j=1}^{B}\exp\big(i s v^\top z_j\big). \]</div>
+              <p>A standard normal variable has characteristic function \(e^{-s^2/2}\). SIGReg measures a weighted squared discrepancy from that curve. A constant sample has modulus one at every frequency, so it fails the test for \(s\ne0\). The release samples 1,024 directions and evaluates 17 frequencies from 0 to 3. This is a finite test of the projected population. A small discrepancy alone cannot certify that the encoder preserved the position of the block.</p>
+            </div>
+          </details>
+          <p class="notes-cite">Read <a href="https://arxiv.org/pdf/2607.26056v2#page=3">INTACT, §III-A</a> alongside <a href="https://github.com/zju3dv/INTACT-JEPA/blob/f0907464299f29a19844fdcae835f8a47749e5d9/train.py#L37-L76">the window construction</a> and <a href="https://github.com/zju3dv/INTACT-JEPA/blob/f0907464299f29a19844fdcae835f8a47749e5d9/module.py#L15-L44">the SIGReg implementation</a>.</p>
+        </section>
+
+        <section id="collapse" aria-labelledby="collapse-title">
+          <p class="notes-kicker">02 / Representation collapse</p>
+          <h2 id="collapse-title">A change the projector <em>cannot see.</em></h2>
+          <p>Stack the encoder vectors into a matrix \(H\) with one row per sample. Write \(\mu\) for the mean vector and \(\bar H\) for the centered matrix. The rows of \(\bar H\) sum to zero, so the two terms below are orthogonal under the sum of elementwise products.</p>
+          <div class="notes-eq" id="eq-5" data-number="5">\[ \begin{aligned}
+            H &amp;= \mathbf 1\mu^\top+\bar H,\\
+            \|H\|_F^2 &amp;= N\|\mu\|_2^2+\|\bar H\|_F^2.
+          \end{aligned} \]</div>
+          <p>Only the second term reflects differences between samples. Its share of total energy, \(f_H=\|\bar H\|_F^2/\|H\|_F^2\) for nonzero \(H\), can become tiny even when the differences stay fixed.</p>
+          <h3>2.1 &nbsp; Follow a common shift</h3>
+          <p>The projector begins with an affine map followed by batch normalization (BatchNorm). Add a vector \(c\) to every input. The affine map adds the same \(Wc\) to each output. During training, BatchNorm subtracts the batch mean, which has also moved by \(Wc\). The centered values and their variance are unchanged. The rest of the projector receives exactly the same input.</p>
+          <div class="notes-eq" id="eq-6" data-number="6">\[ P(H+\mathbf 1c^\top)=P(H). \]</div>
+          <p>Differentiate with respect to the size of this shift. For any loss \(D\) computed only on \(Z=P(H)\), the chain rule gives</p>
+          <div class="notes-eq" id="eq-7" data-number="7">\[ \begin{aligned}
+            J_P(H)[\mathbf1 c^\top]&amp;=0,\\
+            \langle\nabla_H D(P(H)),\mathbf1c^\top\rangle_F&amp;=0.
+          \end{aligned} \]</div>
+          <p>The gradient offers no direct correction in that direction. This identity concerns training with batch statistics. Inference with a frozen running mean can respond to the same shift.</p>
+
+          <figure class="shift-example" id="shift-example">
+            <figcaption>Move both samples together</figcaption>
+            <p>Start with two scalar features, −1 and +1. Add the same offset <i>c</i> to both. Watch the upper pair move while the centered pair stays put.</p>
+            <svg viewBox="0 0 480 164" role="img" aria-label="The input pair moves with the offset. After centering, the samples stay at minus one and plus one.">
+              <defs>
+                <pattern id="shift-grid" width="32" height="10" patternUnits="userSpaceOnUse">
+                  <path d="M.5 0v10" stroke="#b4cec4" opacity=".19"/>
+                </pattern>
+              </defs>
+              <rect x="31" y="28" width="418" height="108" fill="url(#shift-grid)"/>
+              <path d="M32 49H448M32 119H448" stroke="#b4cec4" opacity=".55"/>
+              <path d="M64 28V136" stroke="#b4cec4" stroke-dasharray="3 4"/>
+              <g fill="#cce3d9" font-size="14">
+                <text x="16" y="17">Input</text><text x="16" y="93">Centered</text>
+                <g text-anchor="middle"><text x="32" y="155">−1</text><text x="64" y="155">0</text><text x="96" y="155">1</text><text x="224" y="155">5</text><text x="384" y="155">10</text></g>
+              </g>
+              <g id="shift-pair" transform="translate(96 0)" stroke="#efc180" fill="#efc180">
+                <path d="M32 49H96" stroke-width="2"/>
+                <circle cx="32" cy="49" r="6"/><circle cx="96" cy="49" r="6"/>
+              </g>
+              <g stroke="#a1d7bf" fill="#a1d7bf">
+                <path d="M32 119H96" stroke-width="2"/>
+                <circle cx="32" cy="119" r="6"/><circle cx="96" cy="119" r="6"/>
+              </g>
+            </svg>
+            <div class="shift-controls" hidden>
+              <label for="shift-c">Common offset <i>c</i></label>
+              <input id="shift-c" type="range" min="0" max="10" step="0.1" value="3">
+              <output for="shift-c" id="shift-value">3.0</output>
+            </div>
+            <dl>
+              <div><dt>Input pair</dt><dd id="shift-input">2.0, 4.0</dd></div>
+              <div><dt>Centered pair</dt><dd>−1, +1</dd></div>
+              <div><dt>Variation share</dt><dd id="shift-share">10.00%</dd></div>
+            </dl>
+          </figure>
+
+          <h3>2.2 &nbsp; What the example establishes</h3>
+          <p>Squaring the samples \(c-1\) and \(c+1\) and adding gives \(2(c^2+1)\). The centered energy is always 2. Hence \(f_H=1/(1+c^2)\). At \(c=3\), only one tenth of the energy carries sample differences. At \(c=10\), less than one percent does.</p>
+          <p>This example isolates a blind direction. The two samples remain distinguishable, so a falling energy fraction alone would be weak evidence of lost information. The SADL authors also examine the spread across directions and test how well the resulting representations support control.</p>
+          <p class="notes-cite">See <a href="https://arxiv.org/pdf/2611.21596v1#page=4">SADL, §3.1 and Figure 2</a> for the Jacobian argument and <a href="https://arxiv.org/pdf/2611.21596v1#page=7">Table 1</a> for measurements on fixed inputs.</p>
+        </section>
+
+        <section id="sadl" aria-labelledby="sadl-title">
+          <p class="notes-kicker">03 / Supply And Demand Loss</p>
+          <h2 id="sadl-title">How much variation <em>is enough?</em></h2>
+          <p>Imagine two encoders. One places all variation in a single coordinate. The other spreads variation across many coordinates, but its projector discards most of them. Checking the encoder’s energy alone would miss both problems. SADL measures how broadly features vary and how much of that variation is linearly associated with the projector output.</p>
+
+          <h3>3.1 &nbsp; Excitation</h3>
+          <p>For any \(N\times d\) feature matrix \(U\), form its covariance \(\Sigma_U=\bar U^\top\bar U/N\) and its mean squared coordinate \(e_U=\max(\|U\|_F^2/(Nd),\epsilon)\). Let \(\nu_i\) be the eigenvalues of \(\Sigma_U\). After centering, at most \(m=\min(d,N-1)\) can be nonzero. Equation 3 of SADL can be written as a sum over these directions.</p>
+          <div class="notes-eq" id="eq-8" data-number="8">\[ F_{\rm exc}(U)=
+            \frac{\sum_{i=1}^{m}\log(1+\gamma\nu_i/e_U)}
+            {m\log(1+\gamma d/m)}. \]</div>
+          <p>The numerator is a log determinant written in the eigenbasis. A large shared offset increases \(e_U\) without increasing any \(\nu_i\). Even at fixed total variance, concentrating variation in a few directions reduces the score because the logarithm has diminishing returns.</p>
+          <details class="notes-more">
+            <summary>Why does the denominator give an upper bound?</summary>
+            <div>
+              <p>Centering can only reduce the squared norm. Thus \(\sum_i\nu_i=\|\bar U\|_F^2/N\le d e_U\). By concavity, the average log score is bounded by the log score at the average eigenvalue.</p>
+              <div class="notes-eq" id="eq-9" data-number="9">\[ \frac1m\sum_i\log(1+\gamma\nu_i/e_U)
+                \le \log\left(1+\frac{\gamma d}{m}\right). \]</div>
+              <p>Equality requires all \(m\) available modes to share the energy evenly and the centered energy to reach \(Nd e_U\). When there are enough samples for \(m=d\), the denominator becomes \(d\log(1+\gamma)\), the form used in the released training code.</p>
+            </div>
+          </details>
+
+          <h3>3.2 &nbsp; Transmission</h3>
+          <p>Keep rows of \(H\) and \(Z\) in matching order. Measure how strongly their centered features vary together using the cross-covariance \(\Sigma_{HZ}=\bar H^\top\bar Z/N\). To keep a high-variance coordinate from dominating just because of its units, whiten both sides. A small diagonal addition stabilizes the inverse.</p>
+          <div class="notes-eq" id="eq-10" data-number="10">\[ \begin{aligned}
+            \tau_U &amp;= \max\big(\operatorname{tr}(\Sigma_U)/d_U,\epsilon\big),\\
+            A_U &amp;= \Sigma_U+\rho\tau_U I,\\
+            K &amp;= A_H^{-1/2}\,\Sigma_{HZ}\, A_Z^{-1/2}.
+          \end{aligned} \]</div>
+          <p>The singular values \(s_i\) of \(K\) are regularized canonical correlations. A large value indicates a pair of aligned linear combinations, one drawn from each representation. Average over \(r=\min(d_H,d_Z,N-1)\) available modes.</p>
+          <div class="notes-eq" id="eq-11" data-number="11">\[ F_{\rm tr}(H,Z)=
+            \frac{\sum_{i=1}^r\log(1+\gamma s_i^2)}
+            {r\log(1+\gamma)}. \]</div>
+          <p>These scores summarize second moments. Nonlinear dependence can escape them. For example, if \(h\) is uniform on \(\{-1,0,1\}\) and \(z=h^2\), then \(z\) is determined by \(h\), yet their covariance is zero by symmetry.</p>
+
+          <h3>3.3 &nbsp; When does the correction switch on?</h3>
+          <p>Let \(D\) denote the ordinary output regularizer, such as SIGReg. Compare its value with \(D(0)\), the value on an equally shaped batch of zeros. The formula assumes \(D(0)&gt;0\). Write \(Z_*=\operatorname{sg}(Z)\), where stop-gradient preserves the numerical value and blocks derivatives along this path.</p>
+          <div class="notes-eq" id="eq-12" data-number="12">\[ \begin{aligned}
+            q_{\rm reg}&amp;=\operatorname{clip}\left(1-\frac{D(Z_*)}{D(0)},0,1\right),\\
+            q&amp;=\sqrt{q_{\rm reg}\,F_{\rm exc}(Z_*)},\\
+            k&amp;=\min\{F_{\rm exc}(H), F_{\rm tr}(H,Z_*)\}.
+          \end{aligned} \]</div>
+          <p><strong>Demand \(q\)</strong> rises when the output both varies across examples and satisfies its regularizer. <strong>Supply \(k\)</strong> is limited by the weaker of the two encoder scores. A single one-sided term compares them, with \([x]_+=\max(0,x)\).</p>
+          <div class="notes-eq" id="eq-13" data-number="13">\[ \begin{aligned}
+            \mathcal S &amp;= \left[\log\frac{q+\epsilon}{k+\epsilon}\right]_+^2,\\
+            \mathcal L &amp;= \mathcal L_{\rm task} + \lambda_D D(Z) + \lambda_S \mathcal S .
+          \end{aligned} \]</div>
+          <p>Suppose demand is 0.6 and the two supplies are 0.3 and 0.8. Ignoring the tiny \(\epsilon\), the penalty is \((\log 2)^2\approx0.480\). Increasing 0.8 does nothing. Raising 0.3 to 0.6 brings the penalty to zero.</p>
+          <div class="notes-observation">
+            <h4>What the gradient can do</h4>
+            <p>For \(k&lt;q\), the derivative with respect to \(k\) is \(-2\log((q+\epsilon)/(k+\epsilon))/(k+\epsilon)\). It is negative, so descent favors increasing the smaller supply. When \(k\ge q\) it is zero. Detaching \(Z\) in this term prevents the model from satisfying the constraint by lowering demand through that branch. The original task and output losses retain their gradients.</p>
+            <p>At a fully constant endpoint, excitation and demand are both zero. The added term then provides no correction. Recovery from a nearly collapsed model with positive demand is a different case.</p>
+          </div>
+          <p class="notes-cite">Compare <a href="https://arxiv.org/pdf/2611.21596v1#page=5">SADL, equations 3–10</a> with <a href="https://github.com/zju3dv/SADL/blob/45dc31a0c7019231932fe28dce28d49037a8cdda/src/model/collapse_study/regularizers.py#L766-L788">the implemented penalty</a>. The <a href="https://github.com/zju3dv/SADL/blob/45dc31a0c7019231932fe28dce28d49037a8cdda/src/engine.py#L56-L60">training engine</a> sets \(\gamma=9\) and \(\rho=10^{-3}\).</p>
+        </section>
+
+        <section id="intact" aria-labelledby="intact-title">
+          <p class="notes-kicker">04 / INTACT</p>
+          <h2 id="intact-title">Which push gets us <em>closer?</em></h2>
+          <p>A forward model can predict what happens after a proposed push. To choose a push, INTACT adds an actor. Its training trick is to ask two questions about each demonstrated action. What immediate change did it produce? What longer-term goal was the demonstrator pursuing?</p>
+          <h3>4.1 &nbsp; Two intents for one action</h3>
+          <p>Return to our eight frames. The local intent compares the current frame to its observed successor. The goal intent compares it to the last frame of the clip. In the original goal-displacement model,</p>
+          <div class="notes-eq" id="eq-14" data-number="14">\[ \begin{aligned}
+            m_t^{\rm local} &amp;=z_{t+1}-z_t,\\
+            m_t^{\rm goal} &amp;=\operatorname{sg}(z_7)-z_t.
+          \end{aligned} \]</div>
+          <p>Both calls use the same actor and the same demonstrated action \(a_t\). In the first call, gradients reach the observed successor. In the second, the final goal is fixed for that backward pass. At \(t=6\), the two displacements even have identical values, yet their derivatives with respect to the endpoint differ.</p>
+          <p>Imagine two destinations beyond the same doorway. The first move toward either can be identical even though the destinations are far apart. Sharing the action target allows such behavior without forcing the destination vectors together.</p>
+
+          <h3>4.2 &nbsp; What the actor learns</h3>
+          <p>Let \(a_t^-\) be the preceding action block. Concatenate the current state, intent, their elementwise product, and the embedding of that previous block. The product allows the effect of an intended change to depend on the starting state.</p>
+          <div class="notes-eq" id="eq-15" data-number="15">\[ x_t(m)=\big[z_t, m, z_t\odot m, A(a_t^-)\big]. \]</div>
+          <p>The actor predicts a mean \(\mu\) and log standard deviation \(\ell\) for each of the \(p\) action coordinates. With a diagonal Gaussian and the constant removed, the mean negative log likelihood per coordinate is</p>
+          <div class="notes-eq" id="eq-16" data-number="16">\[ L_t(m)=\frac1{2p}\sum_{j=1}^{p}\left[
+            (a_{t,j}-\mu_j)^2 e^{-2\ell_j}+2\ell_j\right]. \]</div>
+          <p>Both \(\mu\) and \(\ell\) depend on \(x_t(m)\). The first term penalizes errors more strongly when the actor is confident. The second discourages it from assigning arbitrarily large uncertainty to every action. The implementation clips \(\ell\) to the interval \([-5,2]\).</p>
+          <div class="notes-eq" id="eq-17" data-number="17">\[ \mathcal L_{\rm I2A}=\frac17\sum_{t=0}^6\left[
+             \lambda_l L_t(m_t^{\rm local})+\lambda_g L_t(m_t^{\rm goal})\right]. \]</div>
+          <p>This gives seven local and seven goal labels per clip. The task loss in the combined model includes both forward prediction and this action loss. For the pure forward baseline, the action loss drops out.</p>
+
+          <h3>4.3 &nbsp; Planning without candidate search</h3>
+          <p>At deployment, the robot has no observed successor yet. Direct computes the displacement toward a supplied goal image, asks the actor for its mean action block, then uses the forward model to predict the resulting state. It recomputes the displacement from that predicted state and repeats until the plan is complete.</p>
+          <figure class="cube-trial">
+            <div>
+              <span>Start</span><img src="assets/diagrams/cube-start.svg" alt="A robot arm grips a gold cube near the table" loading="lazy">
+              <span>Goal</span><img src="assets/diagrams/cube-goal.svg" alt="The cube held above the table at the goal" loading="lazy">
+            </div>
+            <div>
+              <span>INTACT</span><img src="assets/diagrams/cube-intact-mid.svg" alt="The gripper lifts the cube" loading="lazy">
+              <span>Success</span><img src="assets/diagrams/cube-intact-final.svg" alt="INTACT reaches the goal with the cube" loading="lazy">
+            </div>
+            <div>
+              <span>LeWM</span><img src="assets/diagrams/cube-lewm-mid.svg" alt="The second robot keeps the cube low" loading="lazy">
+              <span>Miss</span><img src="assets/diagrams/cube-lewm-final.svg" alt="LeWM finishes below the target" loading="lazy">
+            </div>
+            <figcaption>The two planners received the same start and goal. In these illustrations the dashed line marks the desired height. See the actual paired Cube episode at epoch five in <a href="https://arxiv.org/pdf/2607.26056v2#page=1">INTACT, Figure 1 ↗</a></figcaption>
+          </figure>
+          <p>For a five-block plan this still requires five forward steps. The controller executes the first five primitive commands, observes the environment again and replans. Guarded A adds local search around the proposed plan. Its budget is 128 samples in each of three rounds, plus a separate check of the final mean.</p>
+          <p class="notes-cite">Follow <a href="https://arxiv.org/pdf/2607.26056v2#page=3">INTACT, equations 2–4</a>, <a href="https://github.com/zju3dv/INTACT-JEPA/blob/f0907464299f29a19844fdcae835f8a47749e5d9/train.py#L79-L197">the paired training labels</a> and <a href="https://github.com/zju3dv/INTACT-JEPA/blob/f0907464299f29a19844fdcae835f8a47749e5d9/jepa.py#L253-L273">the Direct loop</a>.</p>
+        </section>
+
+        <section id="panorama" aria-labelledby="panorama-title">
+          <p class="notes-kicker">05 / 360°-JEPA</p>
+          <h2 id="panorama-title">One ray, <em>two views.</em></h2>
+          <p>There is another way to form a predictive pair. Keep a panoramic camera at a fixed point and rotate its coordinate frame. A lamp that was straight ahead may appear near the top of the new image. Its pixel coordinates have changed, yet its direction in the room is the same.</p>
+          <h3>5.1 &nbsp; Find the target patch</h3>
+          <p>In 360°-JEPA, the student sees a masked panorama. A teacher, whose parameters track a moving average of the student’s, sees a complete version. Let \(u_i\) be a unit direction through student patch \(i\). Rotations \(R_S\) and \(R_T\) take the respective views into a common frame. Write \(\pi\) for projection onto the rectangular panorama.</p>
+          <div class="notes-eq" id="eq-18" data-number="18">\[ u_{\rm world}=R_S u_i,\qquad
+              x_{\rm teacher}=\pi\big(R_T^{-1}R_Su_i\big). \]</div>
+          <p>First express the ray in the room. Then undo the teacher’s orientation to locate the same ray on its grid. No scene depth is needed for this pure rotation. Moving the camera to a different point would introduce parallax and break this correspondence.</p>
+          <h3>5.2 &nbsp; Count equal areas equally</h3>
+          <p>A longitude–latitude image stretches the poles. A small rectangle spanning \(d\lambda\) in longitude and \(d\phi\) in latitude covers solid angle \(\cos\phi\,d\lambda\,d\phi\). At 60° latitude it covers half the area of an equally sized rectangle at the equator. The loss weights locations accordingly.</p>
+          <p>The paper studies both continuous teacher features and distributions over learned prototypes. The two views share a known geometric correspondence. This provides a useful comparison with action-conditioned prediction, where learning the consequences of a push is itself part of the problem.</p>
+          <figure class="ridge" id="rotation">
+            <div class="ridge-images" role="img" aria-label="An Alpine panorama with a marker on the sun. Turning the view shifts the sun across the image, wrapping around at the edges.">
+              <span></span>
+            </div>
+            <label for="split">Yaw <input id="split" type="range" min="-180" max="180" step="1" value="0"><output id="yaw" for="split">0°</output></label>
+            <figcaption>Turn the view horizontally. The gold ring tracks a single ray toward the sun. A 90° turn shifts its image by a quarter of the panorama’s width. At the seam, the same ray reappears on the other side. Photograph by <a href="sources.html#credits">Andreas Mischok</a>.</figcaption>
+          </figure>
+          <p class="notes-cite">Read <a href="https://arxiv.org/pdf/2612.22573v1#page=5">Zhang et al., Figure 3 and §§4.3–4.4</a> for the two prediction targets.</p>
+        </section>
+
+        <section id="evaluation" aria-labelledby="evaluation-title">
+          <p class="notes-kicker">06 / Experiments</p>
+          <h2 id="evaluation-title">What does <em>95%</em> measure?</h2>
+          <p>Three reported numbers sit close to 95%. Each answers a different question. Start by fixing the training recipe, the planner, and the unit over which results were averaged.</p>
+          <table class="notes-results">
+            <caption>Direct control · four-task mean success after one epoch</caption>
+            <thead><tr><th scope="col">Experiment</th><th scope="col">Training</th><th scope="col">Mean ± SD</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="https://arxiv.org/pdf/2607.26056v2#page=5">INTACT, Table I</a></th><td>Separate models</td><td>95.61 ± 0.59%</td></tr>
+              <tr><th scope="row"><a href="https://arxiv.org/pdf/2611.21596v1#page=9">SADL, Table 4</a></th><td>Joint, SIGReg + SADL</td><td>95.6 ± 0.2%</td></tr>
+              <tr><th scope="row"><a href="https://github.com/zju3dv/SADL/blob/45dc31a0c7019231932fe28dce28d49037a8cdda/RESULTS.md">SADL release</a></th><td>Joint, shared BatchNorm</td><td>94.78 ± 0.35%</td></tr>
+            </tbody>
+          </table>
+          <h3>6.1 &nbsp; Which comparison isolates SADL?</h3>
+          <p>Use the matched pair within the second row’s source. Table 4 gives \(28.2\pm6.4\%\) without the supply term and \(95.6\pm0.2\%\) with it, a difference of 67.4 percentage points at epoch one. These are three-seed results for joint INTACT with SIGReg. Comparing the first and third rows above would change several variables at once.</p>
+          <p>A separate diagnostic asks how often variation nearly vanished. In <a href="https://arxiv.org/pdf/2611.21596v1#page=7">SADL Table 1</a>, the authors classify a seed as collapsed if \(f_H&lt;0.05\) on a fixed probe at the end of training. For LeWM with Flash attention and SIGReg, five of ten seeds collapsed without SADL and zero of ten with it. This count concerns the end of epoch two. The success column in that table generally reports epoch one.</p>
+
+          <h3>6.2 &nbsp; What changed in the released model?</h3>
+          <p>The original joint INTACT paper shares its visual encoder and projector across tasks but keeps task-specific predictors and actors. The SADL paper also describes shared BatchNorm in its joint setup. Its matched SIGReg comparison uses a regularizer coefficient of 0.03.</p>
+          <p>The later SADL training recipe specifies a global batch of 256 windows, 64 per task. The projector and prediction projector each normalize across the mixed batch. The same saved statistics serve all tasks at evaluation. The model also shares its predictor and actor across tasks and uses SIGReg weight 0.015 and supply weight 0.01. Attributing the difference between the two SADL rows solely to normalization would overlook these choices.</p>
+          <p class="notes-cite">Compare <a href="https://arxiv.org/pdf/2607.26056v2#page=3">INTACT, §III-D</a>, <a href="https://arxiv.org/pdf/2611.21596v1#page=6">SADL, §4.1</a> and the <a href="https://github.com/zju3dv/SADL/blob/45dc31a0c7019231932fe28dce28d49037a8cdda/docs/TRAINING.md">release training guide</a>.</p>
+
+          <h3>6.3 &nbsp; Reconstruct the release average</h3>
+          <p>For each task and trained seed, the release evaluates three sets of 100 episodes. The goal is 25 primitive steps ahead in a recorded trajectory. The agent has up to 50 actions. Each task contributes equally to the macro average, regardless of how many training examples it contains.</p>
+          <div class="notes-eq" id="eq-19" data-number="19">\[ \operatorname{SR}_{\rm macro}
+            =\frac{85.67+100+93.44+100}{4}\%
+            \approx94.78\%. \]</div>
+          <p>Those task means are PushT, Cube, Reacher and TwoRoom in order. To compute the reported standard deviation, first average across tasks separately for each training seed, then take the sample standard deviation of the three resulting macro scores. Treating all episodes as independent training runs would measure a different source of uncertainty.</p>
+          <div class="notes-observation">
+            <h4>Where the evidence ends</h4>
+            <p>These experiments measure representation health and short-horizon control under specific conditions. They leave open what happens with unfamiliar dynamics, much longer plans and other kinds of observations. The numbers here come from the authors’ papers and release tables. An independent reproduction would require training or evaluating the corresponding checkpoints under the same protocols.</p>
+          </div>
+        </section>
+        <nav class="notes-end" aria-label="Continue reading">
+          <a href="index.html">← Back to the overview</a>
+          <a href="sources.html">References and sources →</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer page-width">
+    <p>JEPA &nbsp; / &nbsp; A visual field guide by <a href="https://alexisplascencia.com" rel="author">Alexis Plascencia</a></p>
+    <a href="https://alexisdpc.github.io/yang-mills/">Yang–Mills <span aria-hidden="true">↗</span></a>
+    <a href="https://alexisdpc.github.io/riemann/">Riemann <span aria-hidden="true">↗</span></a>
+    <a href="sources.html#credits">Image credits</a>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+</body>
+</html>

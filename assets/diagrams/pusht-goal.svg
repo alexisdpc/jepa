@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" stroke-linejoin="round" stroke-linecap="round" role="img">
+<title>The T fits its outline</title>
+<defs>
+<radialGradient id="bg" cx="50%" cy="43%" r="69%">
+<stop stop-color="#175452"/>
+<stop offset="1" stop-color="#082e33"/>
+</radialGradient>
+<pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+<path d="M16 0H0V16" fill="none" stroke="#b2f8db" stroke-opacity=".16"/>
+<circle r="1.3" fill="#abf0da" fill-opacity=".33"/>
+</pattern>
+<linearGradient id="gold" x2=".65" y2="1">
+<stop stop-color="#ffe7a2"/>
+<stop offset="1" stop-color="#e9a450"/>
+</linearGradient>
+<linearGradient id="steel" x2="0" y2="1">
+<stop stop-color="#beeadd"/>
+<stop offset=".4" stop-color="#6eb0a1"/>
+<stop offset="1" stop-color="#327a76"/>
+</linearGradient>
+</defs>
+<rect width="256" height="256" rx="5" fill="url(#bg)"/>
+<rect width="256" height="256" rx="5" fill="url(#grid)"/>
+<path d="M12 23V12H23M233 12H244V23M244 233V244H233M23 244H12V233" fill="none" stroke="#9ce9d0" stroke-width="1.2" opacity=".55"/>
+<g transform="translate(168 170) rotate(25) scale(1.15)">
+<path d="M-41-35H41V-11H12V42H-12V-11H-41Z" fill="#81dbb32b" stroke="#9ce9d0" stroke-width="2" stroke-dasharray="5 5"/>
+<g transform="translate(0 0)">
+<circle cx="0" cy="0" r="7" fill="#6edbbb22" stroke="#9ce9d0" stroke-width="2" stroke-dasharray="5 5"/>
+<path d="M-7 0H7M0 -7V7" fill="none" stroke="#9ce9d0" stroke-width="1.8"/>
+</g>
+</g>
+<g transform="translate(168 170) rotate(25)">
+<g transform="translate(0 5)">
+<path d="M-41-35H41V-11H12V42H-12V-11H-41Z" fill="#9c652f" stroke="#bd823a" stroke-width="1.5"/>
+</g>
+<path d="M-41-35H41V-11H12V42H-12V-11H-41Z" fill="url(#gold)" stroke="#ffe6a0" stroke-width="1.5"/>
+</g>
+<g transform="translate(190 122)">
+<circle cx="0" cy="2" r="12" fill="#082d31" stroke="#174a46" stroke-width="1"/>
+<circle cx="0" cy="0" r="12" fill="url(#steel)" stroke="#e1ffed" stroke-width="1.5"/>
+<circle cx="0" cy="0" r="4" fill="#082e33" stroke="#e1ffed" stroke-width="1"/>
+</g>
+</svg>

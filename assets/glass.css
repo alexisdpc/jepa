@@ -1,0 +1,72 @@
+.glass-lab {
+  min-width:0;
+  margin:0;
+  font:14px/1.5 var(--sans);
+  color:var(--ink);
+}
+.glass-lab canvas {
+  display:block;
+  width:100%;
+  height:auto;
+  border-radius:6px;
+  background:#113b3b;
+}
+.glass-lab figcaption {
+  margin:0;
+  padding:13px 0 0;
+  color:var(--muted);
+  font:13px/1.65 var(--sans);
+}
+.glass-controls,.glass-views,.glass-play {
+  display:flex;
+  align-items:center;
+}
+.glass-controls {
+  gap:18px;
+  border-bottom:1px solid var(--line);
+  padding-block:12px;
+  font-size:14px;
+  font-weight:500;
+}
+.glass-play {
+  gap:8px;
+  min-width:78px;
+  justify-content:center;
+  padding:9px;
+  background:var(--ink);
+  color:var(--light);
+  border-radius:3px;
+}
+.glass-play:hover {background:var(--teal)}
+.glass-seek {
+  accent-color:var(--teal);
+  flex:1;
+  min-width:38px;
+  margin:0;
+  height:33px;
+}
+.glass-views {gap:14px}
+.glass-views button {
+  padding:8px 0;
+  border-bottom:2px solid transparent;
+  color:var(--muted);
+}
+.glass-views button[aria-pressed=true],
+.glass-views button:hover {
+  border-color:var(--teal);
+  color:var(--ink);
+}
+.glass-phase {
+  color:var(--muted);
+  font-weight:400;
+  font-size:13px;
+  min-width:62px;
+}
+@media(max-width:1050px) and (min-width:901px), (max-width:490px) {
+  .glass-controls {gap:12px;font-size:13px}
+  .glass-phase {position:absolute;clip-path:inset(50%)}
+  .glass-play {min-width:70px}
+}
+@media print {
+  .glass-controls {display:none}
+}

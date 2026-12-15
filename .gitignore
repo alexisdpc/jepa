@@ -9,3 +9,8 @@
 # Upstream code, cloned separately (see README)
 /SADL/
 /INTACT-JEPA/
+
+# Local research materials, excluded from site builds
+/jepasolved.com/
+/papers/
+/assets/figures/

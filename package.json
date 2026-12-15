@@ -1,0 +1,12 @@
+{
+  "name": "jepa-field-guide",
+  "private": true,
+  "type": "module",
+  "description": "A visual field guide to joint-embedding predictive architectures.",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "check": "node scripts/check.mjs",
+    "build": "node scripts/build.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

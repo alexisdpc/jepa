@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+<title>Two robotic grippers and a service bell · INTACT step 7</title>
+<defs>
+  <linearGradient id="desk" x2=".14" y2="1">
+    <stop stop-color="#ebece0"/><stop offset=".7" stop-color="#f7f5e9"/><stop offset="1" stop-color="#edece2"/>
+  </linearGradient>
+  <linearGradient id="lacquer">
+    <stop stop-color="#092f34"/><stop offset=".24" stop-color="#1c605d"/><stop offset=".43" stop-color="#39827b"/><stop offset=".72" stop-color="#11504f"/><stop offset="1" stop-color="#092f34"/>
+  </linearGradient>
+  <linearGradient id="steel">
+    <stop stop-color="#678680"/><stop offset=".23" stop-color="#fafff6"/><stop offset=".51" stop-color="#c3d8d1"/><stop offset="1" stop-color="#617d79"/>
+  </linearGradient>
+  <linearGradient id="ring" x2=".6" y2="1">
+    <stop stop-color="#a7d0bb"/><stop offset=".63" stop-color="#397c72"/><stop offset="1" stop-color="#18524f"/>
+  </linearGradient>
+  <radialGradient id="silver" cx=".29" cy=".2" r=".77">
+    <stop stop-color="#fffcf4"/><stop offset=".42" stop-color="#c1cecc"/><stop offset=".56" stop-color="#93a6aa"/><stop offset=".68" stop-color="#51666d"/><stop offset=".82" stop-color="#94aba8"/><stop offset=".95" stop-color="#ebf0e7"/><stop offset="1" stop-color="#5d7778"/>
+  </radialGradient>
+  <linearGradient id="gold">
+    <stop stop-color="#a7733d"/><stop offset=".37" stop-color="#ffdfa1"/><stop offset="1" stop-color="#ad6b27"/>
+  </linearGradient>
+  <pattern id="surface" patternUnits="userSpaceOnUse" x="15" y="10" width="32" height="25">
+    <circle cx="1" cy="1" r=".96" fill="#638579" opacity=".26"/>
+  </pattern>
+  <filter id="shade" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="4"/>
+  </filter>
+  <g id="mount" stroke="#1a4644" stroke-width="1.6">
+    <rect x="-35" y="-25" width="70" height="40" rx="6" fill="#476863"/>
+    <rect x="-35" y="-29" width="70" height="40" rx="6" fill="#78918b"/>
+    <path d="M-28 4h56" stroke="#173c3b" stroke-width="5" stroke-linecap="round" stroke-dasharray=".1 55.9"/>
+    <ellipse cy="3" rx="25" ry="16" fill="#12393b"/>
+    <rect x="-25" y="-7" width="50" height="11" fill="url(#lacquer)" stroke="none"/>
+    <ellipse cy="-6" rx="25" ry="16" fill="url(#ring)"/>
+  </g>
+  <g id="pivot" stroke="#153b3b" stroke-width="1.5">
+    <circle cy="3" r="18" fill="#113b3b"/>
+    <circle r="18" fill="url(#ring)"/>
+    <circle r="12" fill="#194949"/>
+    <circle r="8" fill="url(#steel)"/>
+    <path d="M-4 0-2 -3.5H2L4 0 2 3.5H-2Z" fill="#37605c" stroke="none"/>
+    <path d="M-15 -3a15 15 0 0 1 12 -12" stroke="#c1ded0" fill="none"/>
+  </g>
+  <g id="wrist" stroke="#163c3b" stroke-width="1.5" stroke-linejoin="round">
+    <rect x="-16" y="6" width="32" height="15" rx="4" fill="url(#steel)"/>
+    <rect x="-21" y="16" width="42" height="9" rx="2" fill="#174b47"/>
+    <rect x="-8" y="18" width="16" height="5" rx="1" fill="url(#gold)"/>
+    <circle r="14" fill="url(#ring)"/>
+    <circle r="8" fill="#214c49"/>
+    <circle r="4" fill="url(#gold)" stroke="none"/>
+  </g>
+  <g id="bell" stroke="#294342" stroke-width="1.6">
+    <ellipse cy="5" rx="35" ry="20" fill="#182f32"/>
+    <ellipse cy="1" rx="35" ry="20" fill="#395457"/>
+    <ellipse cy="1" rx="32" ry="18" fill="#223b3c" stroke="#c99c58" stroke-width="2"/>
+    <path d="M-30 -3C-30 -21-14 -27 0 -27S30 -21 30 -3C30 6 16 12 0 12S-30 6 -30 -3Z" fill="url(#silver)"/>
+    <path d="M-22 -13Q-18 -20-10 -21" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <path d="M-26 1Q-22 8-9 8" stroke="#f1f6ef" fill="none"/>
+  </g>
+  <g id="button" fill="url(#steel)" stroke="#314d4f" stroke-width="1.6">
+    <rect x="-4" y="-33" width="8" height="10" rx="3"/>
+    <ellipse rx="9" ry="4.5" cy="-33"/>
+  </g>
+</defs>
+<rect width="400" height="300" fill="url(#desk)"/>
+<rect width="400" height="300" fill="url(#surface)"/>
+<path d="M0 20H400" stroke="#809388" stroke-width="3"/>
+<path d="M0 11H400" stroke="#264a49" stroke-width="17"/>
+<path d="M0 7H400M0 16H400" stroke="#719089" stroke-width="1.8"/>
+<path d="M0 282H400" stroke="#849f91" stroke-width="1.2" opacity=".6"/>
+<path d="M0 286H400" stroke="#fff" stroke-width="2.5"/>
+<g fill="#193c3a" opacity=".23" filter="url(#shade)">
+  <ellipse cx="213" cy="233" rx="42" ry="19"/>
+  <ellipse cx="200" cy="229" rx="35" ry="19"/>
+</g>
+<g fill="none" stroke="#133638" stroke-width="29" stroke-linejoin="round" stroke-linecap="round" opacity=".16" transform="translate(14 16)" filter="url(#shade)">
+  <path d="M88 27L42 73L95 94l8.8 38.0"/>
+  <path d="M312 27L297 116L205 142l-3.4 38.9"/>
+</g>
+<g transform="translate(200 225)">
+  <use href="#bell"/>
+  <use href="#button" y="5"/>
+  <path stroke="#be843a" stroke-linecap="round" stroke-width="4" fill="none" d="M-42 -16Q-52 -5-42 7M-50 -24Q-66 -6-51 14M42 -16Q52 -5 42 7M50 -24Q66 -6 51 14"/>
+</g>
+<g>
+  <use href="#mount" x="88" y="27"/>
+  <g transform="translate(88 27) rotate(45.00)" stroke="#0d3437" stroke-width="1.5">
+    <rect x="-15" y="0" width="30" height="65.1" rx="6" fill="url(#lacquer)"/>
+    <rect x="-16" y="12" width="32" height="18.099999999999994" rx="2" fill="url(#lacquer)"/>
+    <path d="M-15 20h30" stroke="#d1a165" stroke-width="3"/>
+    <path d="M-10 26v12.099999999999994" stroke="#92c7ac" stroke-width="2.5" opacity=".7"/>
+  </g>
+  <g transform="translate(42 73) rotate(-68.39)" stroke="#0d3437" stroke-width="1.5">
+    <rect x="-12" y="0" width="24" height="57" rx="6" fill="url(#steel)"/>
+    <rect x="-13" y="12" width="26" height="10" rx="2" fill="url(#lacquer)"/>
+    <path d="M-12 20h24" stroke="#d1a165" stroke-width="3"/>
+    <path d="M-7 26v8" stroke="#92c7ac" stroke-width="2.5" opacity=".7"/>
+  </g>
+  <use href="#pivot" x="42" y="73"/>
+  <g transform="translate(95 94) rotate(-13)">
+    <g transform="scale(-1 1)" stroke="#0f3131" stroke-width="1.4" stroke-linejoin="round">
+      <path d="M14 22H21L20 46L15 53H9L14 42Z" fill="#1e4946"/>
+      <path d="M17 26L17 42" stroke="#7eaaa0"/>
+      <circle cx="17" cy="26" r="2.9" fill="#c8d8ce"/>
+      <rect x="10" y="47" width="5" height="6" fill="#293f41"/>
+    </g>
+    <g transform="scale(1 1)" stroke="#0f3131" stroke-width="1.4" stroke-linejoin="round">
+      <path d="M14 22H21L20 46L15 53H9L14 42Z" fill="#1e4946"/>
+      <path d="M17 26L17 42" stroke="#7eaaa0"/>
+      <circle cx="17" cy="26" r="2.9" fill="#c8d8ce"/>
+      <rect x="10" y="47" width="5" height="6" fill="#293f41"/>
+    </g>
+    <use href="#wrist"/>
+  </g>
+</g>
+<g>
+  <use href="#mount" x="312" y="27"/>
+  <g transform="translate(312 27) rotate(9.57)" stroke="#0d3437" stroke-width="1.5">
+    <rect x="-15" y="0" width="30" height="90.3" rx="6" fill="url(#lacquer)"/>
+    <rect x="-16" y="12" width="32" height="43.3" rx="2" fill="url(#lacquer)"/>
+    <path d="M-15 20h30" stroke="#d1a165" stroke-width="3"/>
+    <path d="M-10 26v37.3" stroke="#92c7ac" stroke-width="2.5" opacity=".7"/>
+  </g>
+  <g transform="translate(297 116) rotate(74.22)" stroke="#0d3437" stroke-width="1.5">
+    <rect x="-12" y="0" width="24" height="95.6" rx="6" fill="url(#steel)"/>
+    <rect x="-13" y="12" width="26" height="48.599999999999994" rx="2" fill="url(#lacquer)"/>
+    <path d="M-12 20h24" stroke="#d1a165" stroke-width="3"/>
+    <path d="M-7 26v42.599999999999994" stroke="#92c7ac" stroke-width="2.5" opacity=".7"/>
+  </g>
+  <use href="#pivot" x="297" y="116"/>
+  <g transform="translate(205 142) rotate(5)">
+    <g transform="scale(-1 1)" stroke="#0f3131" stroke-width="1.4" stroke-linejoin="round">
+      <path d="M14 22H21L8 46L3 53H0L2 42Z" fill="#1e4946"/>
+      <path d="M17 26L5 42" stroke="#7eaaa0"/>
+      <circle cx="17" cy="26" r="2.9" fill="#c8d8ce"/>
+      <rect x="0" y="47" width="5" height="6" fill="#293f41"/>
+    </g>
+    <g transform="scale(1 1)" stroke="#0f3131" stroke-width="1.4" stroke-linejoin="round">
+      <path d="M14 22H21L8 46L3 53H0L2 42Z" fill="#1e4946"/>
+      <path d="M17 26L5 42" stroke="#7eaaa0"/>
+      <circle cx="17" cy="26" r="2.9" fill="#c8d8ce"/>
+      <rect x="0" y="47" width="5" height="6" fill="#293f41"/>
+    </g>
+    <use href="#wrist"/>
+  </g>
+</g>
+</svg>

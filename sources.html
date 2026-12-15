@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An annotated reading list, dated release history and image credits for the JEPA field guide.">
+  <meta name="theme-color" content="#0b3537">
+  <meta name="author" content="Alexis Plascencia">
+  <title>References and sources — Has JEPA been solved?</title>
+  <link rel="canonical" href="https://alexisdpc.github.io/jepa/sources.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://alexisdpc.github.io/jepa/sources.html">
+  <meta property="og:title" content="References and sources — Has JEPA been solved?">
+  <meta property="og:description" content="An annotated reading list, dated release history and image credits for the JEPA field guide.">
+  <meta property="og:image" content="https://alexisdpc.github.io/jepa/assets/jepa-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:alt" content="Has JEPA been solved? A masked mountain photograph connects to a surface of predicted features. A visual field guide by Alexis Plascencia.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="References and sources — Has JEPA been solved?">
+  <meta name="twitter:description" content="An annotated reading list, dated release history and image credits for the JEPA field guide.">
+  <meta name="twitter:image" content="https://alexisdpc.github.io/jepa/assets/jepa-preview.png">
+  <meta name="twitter:image:alt" content="A masked mountain photograph connects to a surface of predicted features.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="assets/app.js"></script>
+  <script defer src="assets/counters.js"></script>
+  <link rel="stylesheet" href="assets/sources.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+  <header class="site-header" id="top">
+    <a class="brand" href="index.html" aria-label="JEPA field guide home">
+      <img src="assets/favicon.svg" alt="" width="38" height="38">
+      <span>JEPA<span class="brand-sub">A visual field guide</span></span>
+    </a>
+    <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav">Menu</button>
+    <nav id="main-nav" aria-label="Main navigation">
+      <a href="index.html">Overview</a>
+      <a href="index.html#glass">Explore</a>
+      <a href="technical.html">Technical notes</a>
+      <a href="sources.html" aria-current="page">References</a>
+      <a href="https://alexisdpc.github.io/yang-mills/">Yang–Mills <span aria-hidden="true">↗</span></a>
+      <a href="https://alexisdpc.github.io/riemann/">Riemann <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <div class="author-strip page-width">
+    <p>Created by <a href="https://alexisplascencia.com" rel="author">Alexis Plascencia <span aria-hidden="true">↗</span></a></p>
+    <span>First edition <b>·</b> <time datetime="2026-12-15">15 December 2026</time></span>
+    <div class="visit-counters" role="group" aria-label="JEPA field guide counters">
+      <span class="visit-total" data-visit-counter data-counter-state="loading" data-counter-url="https://hitscounter.dev/api/hit?url=https%3A%2F%2Falexisdpc.github.io%2Fjepa%2F&amp;output=json" role="img" aria-label="Total website visits loading" title="Page visits across the JEPA guide, technical notes and references, counted by HitsCounter.dev"><span class="visit-total-label">Visits</span><span class="visit-total-value">—</span></span>
+      <img src="https://hits.sh/alexisdpc.github.io/jepa.svg?label=Hits&amp;color=2e8177" alt="JEPA page hits from Hits.sh" height="20" decoding="async" referrerpolicy="no-referrer" title="Hits across the JEPA guide, counted by Hits.sh">
+      <span class="visit-total hits-fallback" hidden title="Hits.sh is unavailable" aria-label="Page hits temporarily unavailable" role="img"><span class="visit-total-label">Hits</span><span class="visit-total-value">—</span></span>
+    </div>
+  </div>
+  <main id="main" class="page-width">
+    <section class="sources-hero" aria-labelledby="source-title">
+      <p class="eyebrow"><span class="tiny-line"></span>The research record</p>
+      <h1 id="source-title">References <em>&amp; sources.</em></h1>
+      <p>Which results came before the announcement? Start with the dates, then open the papers and code behind each figure. This edition follows the archive as it stood on 15 December 2026.</p>
+      <nav aria-label="Sections"><a href="#timeline">Timeline</a><a href="#references">Papers</a><a href="#release">Code &amp; results</a><a href="#credits">Image credits</a></nav>
+    </section>
+    <section class="entry" id="timeline">
+      <div><span class="eyebrow">01 / Chronology</span><h2>What came <em>first?</em></h2></div>
+      <div>
+        <ol class="events">
+          <li><time datetime="2026-07-28">28 July 2026</time><p>Sun and colleagues <a href="https://github.com/zju3dv/INTACT-JEPA/tree/f0907464299f29a19844fdcae835f8a47749e5d9#news">announce INTACT</a>. The paper studies how to turn a visual goal into a sequence of actions. The public code follows on 6 August.</p></li>
+          <li><time datetime="2026-09-14">14 September 2026</time><p>The team <a href="https://github.com/zju3dv/INTACT-JEPA/blob/f0907464299f29a19844fdcae835f8a47749e5d9/README.md#news">reports an evaluation correction</a>. The actor had received the previous action twice. After the fix, INTACT Direct averages 95.61% success across four simulated tasks, with a separate model for each task.</p></li>
+          <li><time datetime="2026-11-16">16 November 2026</time><p>Sun and colleagues submit the <a href="https://arxiv.org/abs/2611.21596v1">SADL preprint</a>. It asks why an encoder can lose the ability to distinguish inputs even when the network’s output looks healthy.</p></li>
+          <li><time datetime="2026-11-18">18 November 2026</time><p>The <a href="https://jepasolved.com/who-is-junhan-sun">tracker</a> dates the creation of the SADL repository to this day. The <a href="https://github.com/zju3dv/SADL/commit/90214cd87277db93073e35306256fa56106785da">first code commit</a> carries an author date of 19 November.</p></li>
+          <li><time datetime="2026-11-23">23 November 2026</time><p>The <a href="#release">archived SADL revision</a> contains code for the collapse penalty and a comparison of multi-task and single-task training.</p></li>
+          <li><time datetime="2026-12-01">1 December 2026</time><p>The <a href="https://github.com/zju3dv/INTACT-JEPA/commit/f0907464299f29a19844fdcae835f8a47749e5d9">INTACT documentation</a> points readers to SADL for training and checkpoints.</p></li>
+          <li><time datetime="2026-12-03">3 December 2026</time><p>The authors submit <a href="https://arxiv.org/abs/2607.26056v2">INTACT version 2</a>. This is the edition used throughout the guide. Its <a href="https://arxiv.org/pdf/2607.26056v2#page=5">Table I</a> reports the corrected 95.61% result.</p></li>
+          <li class="announcement"><time datetime="2026-12-13">13 December 2026</time><p>Junhan Sun <a href="https://x.com/DavidSunok47/status/2132123317746499813">announces on X</a> that he has “completely solved JEPA” and plans to release the work. Both the SADL preprint and the INTACT revision were already public by then.</p></li>
+          <li><time datetime="2026-12-15">15 December 2026</time><p>The archive captures the <a href="https://jepasolved.com/">claim tracker</a>, three papers and two code repositories. It contains no independently verified solution tied to the 13 December statement. The live tracker may have changed since then.</p></li>
+        </ol>
+      </div>
+    </section>
+    <section class="entry" id="references">
+      <div><span class="eyebrow">02 / Reading list</span><h2>Follow the <em>papers.</em></h2></div>
+      <div class="papers">
+        <article id="ijepa">
+          <span class="eyebrow">[1] &nbsp; Mahmoud Assran et al. · 2023</span>
+          <h3>Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture</h3>
+          <p>I-JEPA introduces the context and target blocks in the opening illustration. Read the masking strategy to see how the choice of hidden region changes the learning task.</p>
+          <a class="text-link" href="https://arxiv.org/abs/2301.08243v3">arXiv 2301.08243v3 ↗</a>
+        </article>
+        <article id="intact">
+          <span class="eyebrow">[2] &nbsp; Junhan Sun et al. · 2026</span>
+          <h3>INTACT<span>Isomorphic Intent-to-Action Learning for Search-Free World Models</span></h3>
+          <p>Section III defines the two forms of intent. Compare the simulated Cube episode in <a href="https://arxiv.org/pdf/2607.26056v2#page=1">Figure 1</a> with the physical robot trials in <a href="https://arxiv.org/pdf/2607.26056v2#page=7">Figures 7 and 8</a>. The physical trials have their own success criterion and test protocol.</p>
+          <a class="text-link" href="https://arxiv.org/pdf/2607.26056v2">Read PDF · 15 pages</a>
+          <a class="text-link" href="https://arxiv.org/abs/2607.26056v2">arXiv 2607.26056v2 ↗</a>
+        </article>
+        <article id="sadl">
+          <span class="eyebrow">[3] &nbsp; Junhan Sun et al. · 2026</span>
+          <h3>SADL<span>On the Demand-Supply Geometry of Representation Collapse</span></h3>
+          <p>Start with the projector in <a href="https://arxiv.org/pdf/2611.21596v1#page=4">Figure 2</a>. <a href="https://arxiv.org/pdf/2611.21596v1#page=7">Table 1</a> asks how many training runs collapse, while <a href="https://arxiv.org/pdf/2611.21596v1#page=9">Table 4</a> measures early control success. The distinction matters when interpreting the headline results.</p>
+          <a class="text-link" href="https://arxiv.org/pdf/2611.21596v1">Read PDF · 49 pages</a>
+          <a class="text-link" href="https://arxiv.org/abs/2611.21596v1">arXiv 2611.21596v1 ↗</a>
+        </article>
+        <article id="panorama">
+          <span class="eyebrow">[4] &nbsp; Yao Zhang et al. · 2026</span>
+          <h3>360°-JEPA<span>Latent Prediction Is All You Need</span></h3>
+          <p>A separate team asks how to train on panoramas by matching directions across rotated views. <a href="https://arxiv.org/pdf/2612.22573v1#page=1">Figure 1</a> shows downstream tasks, and <a href="https://arxiv.org/pdf/2612.22573v1#page=5">Figure 3</a> explains the prediction targets.</p>
+          <a class="text-link" href="https://arxiv.org/pdf/2612.22573v1">Read PDF · 44 pages</a>
+          <a class="text-link" href="https://arxiv.org/abs/2612.22573v1">arXiv 2612.22573v1 ↗</a>
+        </article>
+        <article id="video">
+          <span class="eyebrow">[5] &nbsp; Mido Assran et al. · 2025</span>
+          <h3>V-JEPA 2<span>Self-Supervised Video Models Enable Understanding, Prediction and Planning</span></h3>
+          <p>The authors first trained a model on images and internet video. They then used robot interaction data to learn the effects of actions. Their pick-and-place experiments in two labs illustrate the difference between those stages. This work predates Sun’s announcement.</p>
+          <a class="text-link" href="https://arxiv.org/abs/2506.09985v1">arXiv 2506.09985v1 ↗</a>
+        </article>
+      </div>
+    </section>
+    <section class="entry" id="release">
+      <div><span class="eyebrow">03 / Implementations</span><h2>From code to <em>scores.</em></h2></div>
+      <div class="papers">
+        <article>
+          <h3>INTACT-JEPA</h3>
+          <p>The <a href="https://github.com/zju3dv/INTACT-JEPA/tree/f0907464299f29a19844fdcae835f8a47749e5d9">1 December revision</a> records how the actor learns and how the policy uses past actions. Follow <a href="https://github.com/zju3dv/INTACT-JEPA/blob/f0907464299f29a19844fdcae835f8a47749e5d9/jepa.py#L81-L93">the goal displacement</a> into <a href="https://github.com/zju3dv/INTACT-JEPA/blob/f0907464299f29a19844fdcae835f8a47749e5d9/jepa.py#L253-L273">the direct planning loop</a>.</p>
+        </article>
+        <article>
+          <h3>SADL</h3>
+          <p>The <a href="https://github.com/zju3dv/SADL/tree/45dc31a0c7019231932fe28dce28d49037a8cdda">23 November revision</a> includes a <a href="https://github.com/zju3dv/SADL/blob/45dc31a0c7019231932fe28dce28d49037a8cdda/RESULTS.md">table of evaluation results</a>. The task selector uses its three multi-task rows. The authors averaged each task over seeds 3072, 3073 and 3074, with 300 evaluation episodes per training seed for each task.</p>
+          <p>For a replication, read the <a href="https://github.com/zju3dv/SADL/blob/45dc31a0c7019231932fe28dce28d49037a8cdda/README.md#evaluation-protocol">evaluation protocol</a> and match the <a href="https://huggingface.co/DavidSunok/SADL">datasets and checkpoints</a>. This guide reports the authors’ measurements. We did not retrain the models.</p>
+        </article>
+      </div>
+    </section>
+    <section class="entry" id="credits">
+      <div><span class="eyebrow">04 / Credits</span><h2>Inside the <em>figures.</em></h2></div>
+      <div>
+        <p><strong>Figure 01.</strong> The photograph shows <a href="https://commons.wikimedia.org/wiki/File:Moraine_Lake_17092005.jpg">Moraine Lake, Banff National Park</a>, by Gorgo, 17 September 2005, public domain via Wikimedia Commons. The mask, paths and mathematical surface illustrate prediction. No encoder produced these coordinates.</p>
+        <p><strong>Falling glass.</strong> A hand-coded animation compares an event with a simplified description of it. The trajectory and fragments follow a scripted simulation. The illustration makes no claim about a trained model’s ability to predict breakage.</p>
+        <p><strong>Figure 02.</strong> Original drawings illustrate three ways to describe a library. Compare with the actual panoramic predictions in <a href="https://arxiv.org/pdf/2612.22573v1#page=1">360°-JEPA, Figure 1</a>.</p>
+        <p><strong>Panorama.</strong> The rotation example in the technical notes uses <a href="https://commons.wikimedia.org/wiki/File:Alps_field_-_Panorama_(Andreas_Mischok_via_Poly_Haven).jpg">Alps Field</a> by Andreas Mischok, via Poly Haven and Wikimedia Commons, CC0.</p>
+        <p><strong>Figure 03.</strong> The field guide generates three groups of points and contracts them uniformly. The technical companion contains a second worked example using two scalar inputs.</p>
+        <p><strong>Figures 04 and 05.</strong> Original diagrams illustrate the bell trials and simulated tasks. Sun and colleagues provide <a href="https://arxiv.org/pdf/2607.26056v2#page=7">ClickBell photographs</a>, <a href="https://arxiv.org/pdf/2607.26056v2#page=2">task examples</a> and <a href="https://arxiv.org/pdf/2607.26056v2#page=1">Cube frames</a> in INTACT.</p>
+        <p><strong>Website.</strong> Created by <a href="https://alexisplascencia.com">Alexis Plascencia</a> as a companion to the Yang–Mills and Riemann field guides. The original research and paper figures belong to the credited authors. The site uses Instrument Serif, DM Sans and <a href="https://katex.org/">KaTeX</a>.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer page-width">
+    <p>JEPA &nbsp; / &nbsp; A visual field guide by <a href="https://alexisplascencia.com" rel="author">Alexis Plascencia</a></p>
+    <a href="https://alexisdpc.github.io/yang-mills/">Yang–Mills <span aria-hidden="true">↗</span></a>
+    <a href="https://alexisdpc.github.io/riemann/">Riemann <span aria-hidden="true">↗</span></a>
+    <a href="sources.html#credits">Image credits</a>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+</body>
+</html>
